@@ -1,6 +1,27 @@
 
+const API_URL = "http://127.0.0.1:8000";
+
+
+// SAFE HTML TEXT
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function (character) {
+        const characters = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        };
+
+        return characters[character];
+    });
+}
+
+
+// BOOKING ELEMENTS
 const appointmentForm = document.getElementById("appointmentForm");
 const bookingResult = document.getElementById("bookingResult");
+
 
 // BOOK APPOINTMENT
 appointmentForm.addEventListener("submit", async function(event) {
@@ -14,10 +35,10 @@ appointmentForm.addEventListener("submit", async function(event) {
         appointment_time: document.getElementById("appointment_time").value
     };
 
-    bookingResult.innerHTML = "Booking your appointment...";
+    bookingResult.textContent = "Booking your appointment...";
 
     try {
-        const response = await fetch("http://127.0.0.1:8000/appointments", {
+        const response = await fetch(`${API_URL}/appointments`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -28,22 +49,32 @@ appointmentForm.addEventListener("submit", async function(event) {
         const result = await response.json();
 
         if (!response.ok) {
-            bookingResult.innerHTML =
+            bookingResult.textContent =
                 "Booking failed: " + JSON.stringify(result.detail);
             return;
         }
 
-        bookingResult.innerHTML = `
-            <h3>Appointment Booked Successfully!</h3>
-            <p>Appointment ID: ${result.appointment_id}</p>
-            <p>Thank you for choosing Aarti Dental Clinic.</p>
-        `;
+        bookingResult.replaceChildren();
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Appointment Booked Successfully!";
+
+        const idText = document.createElement("p");
+        idText.textContent = "Appointment ID: " + result.appointment_id;
+
+        const thankYou = document.createElement("p");
+        thankYou.textContent =
+            "Thank you for choosing Aarti Dental Clinic.";
+
+        bookingResult.append(heading, idText, thankYou);
 
         appointmentForm.reset();
+        loadAppointments();
 
     } catch (error) {
-        bookingResult.innerHTML =
+        bookingResult.textContent =
             "Backend connection failed. Please check the server.";
+
         console.error(error);
     }
 });
@@ -51,19 +82,21 @@ appointmentForm.addEventListener("submit", async function(event) {
 
 // LOAD ALL APPOINTMENTS
 async function loadAppointments() {
-    const appointmentsList = document.getElementById("appointmentsList");
+    const appointmentsList =
+        document.getElementById("appointmentsList");
 
-    appointmentsList.innerHTML = "Loading appointments...";
+    appointmentsList.textContent = "Loading appointments...";
 
     try {
-        const response = await fetch("http://127.0.0.1:8000/appointments");
-        const appointments = await response.json();
+        const response = await fetch(`${API_URL}/appointments`);
 
         if (!response.ok) {
             throw new Error("Unable to load appointments");
         }
 
-        // UPDATE DASHBOARD COUNTS
+        const appointments = await response.json();
+
+        // DASHBOARD COUNTS
         document.getElementById("totalCount").textContent =
             appointments.length;
 
@@ -77,77 +110,93 @@ async function loadAppointments() {
             appointments.filter(a => a.status === "completed").length;
 
         if (appointments.length === 0) {
-            appointmentsList.innerHTML = "No appointments found.";
+            appointmentsList.textContent = "No appointments found.";
             return;
         }
 
         let table = `
             <table border="1" cellpadding="10" cellspacing="0">
-                <tr>
-                    <th>ID</th>
-                    <th>Patient</th>
-                    <th>Phone</th>
-                    <th>Service</th>
-                    <th>Date</th>
-                    <th>Time</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                </tr>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient</th>
+                        <th>Phone</th>
+                        <th>Service</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
         `;
 
         appointments.forEach(appointment => {
+            const id = Number(appointment.id);
+
+            if (!Number.isSafeInteger(id) || id <= 0) {
+                return;
+            }
+
+            const status = ["booked", "cancelled", "completed"]
+                .includes(appointment.status)
+                ? appointment.status
+                : "unknown";
+
             table += `
                 <tr>
-                    <td>${appointment.id}</td>
-                    <td>${appointment.patient_name}</td>
-                    <td>${appointment.phone}</td>
-                    <td>${appointment.service_type}</td>
-                    <td>${appointment.appointment_date}</td>
-                    <td>${appointment.appointment_time}</td>
+                    <td>${id}</td>
+                    <td>${escapeHTML(appointment.patient_name)}</td>
+                    <td>${escapeHTML(appointment.phone)}</td>
+                    <td>${escapeHTML(appointment.service_type)}</td>
+                    <td>${escapeHTML(appointment.appointment_date)}</td>
+                    <td>${escapeHTML(appointment.appointment_time)}</td>
 
                     <td>
-                        <span class="status-badge ${appointment.status}">
-                            ${appointment.status}
+                        <span class="status-badge ${status}">
+                            ${escapeHTML(status)}
                         </span>
                     </td>
 
                     <td>
-                        <button onclick="viewAppointment(${appointment.id})">
+                        <button onclick="viewAppointment(${id})">
                             View Details
                         </button>
-                        ${appointment.status === "booked"
-    ? `
-        <button onclick="completeAppointment(${appointment.id})">
-            Mark Completed
-        </button>
-    `
-    : ""}
 
-                        ${appointment.status === "booked"
-                            ? `
-                                <button onclick="cancelAppointment(${appointment.id})">
-                                    Cancel
-                                </button>
+                        ${status === "booked" ? `
+                            <button onclick="completeAppointment(${id})">
+                                Mark Completed
+                            </button>
 
-                                <button onclick="rescheduleAppointment(${appointment.id})">
-                                    Reschedule
-                                </button>
-                            `
-                            : " "}
+                            <button onclick="cancelAppointment(${id})">
+                                Cancel
+                            </button>
+
+                            <button onclick="rescheduleAppointment(${id})">
+                                Reschedule
+                            </button>
+                        ` : ""}
                     </td>
                 </tr>
             `;
         });
 
-        table += `</table>`;
+        table += `
+                </tbody>
+            </table>
+        `;
+
         appointmentsList.innerHTML = table;
 
+        applyAppointmentFilters();
+
     } catch (error) {
-        appointmentsList.innerHTML = "Failed to load appointments.";
+        appointmentsList.textContent =
+            "Failed to load appointments.";
+
         console.error(error);
     }
 }
-
 
 
 // SEARCH APPOINTMENTS
@@ -156,13 +205,13 @@ function searchAppointments() {
 }
 
 
-// FILTER APPOINTMENTS BY STATUS
+// FILTER APPOINTMENTS
 function filterAppointments() {
     applyAppointmentFilters();
 }
 
 
-// APPLY SEARCH AND STATUS FILTER TOGETHER
+// APPLY SEARCH AND STATUS FILTER
 function applyAppointmentFilters() {
     const searchValue = document
         .getElementById("searchAppointment")
@@ -198,7 +247,7 @@ function applyAppointmentFilters() {
 async function viewAppointment(appointmentId) {
     try {
         const response = await fetch(
-            `http://127.0.0.1:8000/appointments/${appointmentId}`
+            `${API_URL}/appointments/${appointmentId}`
         );
 
         const appointment = await response.json();
@@ -208,14 +257,17 @@ async function viewAppointment(appointmentId) {
             return;
         }
 
-        document.getElementById("appointmentDetails").innerHTML = `
-            <p><strong>Appointment ID:</strong> ${appointment.id}</p>
-            <p><strong>Patient Name:</strong> ${appointment.patient_name}</p>
-            <p><strong>Phone:</strong> ${appointment.phone}</p>
-            <p><strong>Service:</strong> ${appointment.service_type}</p>
-            <p><strong>Date:</strong> ${appointment.appointment_date}</p>
-            <p><strong>Time:</strong> ${appointment.appointment_time}</p>
-            <p><strong>Status:</strong> ${appointment.status}</p>
+        const details =
+            document.getElementById("appointmentDetails");
+
+        details.innerHTML = `
+            <p><strong>Appointment ID:</strong> ${escapeHTML(appointment.id)}</p>
+            <p><strong>Patient Name:</strong> ${escapeHTML(appointment.patient_name)}</p>
+            <p><strong>Phone:</strong> ${escapeHTML(appointment.phone)}</p>
+            <p><strong>Service:</strong> ${escapeHTML(appointment.service_type)}</p>
+            <p><strong>Date:</strong> ${escapeHTML(appointment.appointment_date)}</p>
+            <p><strong>Time:</strong> ${escapeHTML(appointment.appointment_time)}</p>
+            <p><strong>Status:</strong> ${escapeHTML(appointment.status)}</p>
         `;
 
         document.getElementById("detailsModal").style.display = "block";
@@ -245,7 +297,7 @@ async function cancelAppointment(appointmentId) {
 
     try {
         const response = await fetch(
-            `http://127.0.0.1:8000/appointments/${appointmentId}`,
+            `${API_URL}/appointments/${appointmentId}`,
             {
                 method: "DELETE"
             }
@@ -265,7 +317,7 @@ async function cancelAppointment(appointmentId) {
 }
 
 
-// RESCHEDULE APPOINTMENT - MODAL
+// RESCHEDULE APPOINTMENT
 let selectedAppointmentId = null;
 
 function rescheduleAppointment(appointmentId) {
@@ -292,9 +344,14 @@ async function submitReschedule() {
         return;
     }
 
+    if (selectedAppointmentId === null) {
+        alert("Please select an appointment.");
+        return;
+    }
+
     try {
         const response = await fetch(
-            `http://127.0.0.1:8000/appointments/${selectedAppointmentId}`,
+            `${API_URL}/appointments/${selectedAppointmentId}`,
             {
                 method: "PUT",
                 headers: {
@@ -323,6 +380,7 @@ async function submitReschedule() {
     }
 }
 
+
 // MARK APPOINTMENT AS COMPLETED
 async function completeAppointment(appointmentId) {
     const confirmComplete = confirm(
@@ -335,7 +393,7 @@ async function completeAppointment(appointmentId) {
 
     try {
         const response = await fetch(
-            `http://127.0.0.1:8000/appointments/${appointmentId}/status?status=completed`,
+            `${API_URL}/appointments/${appointmentId}/status?status=completed`,
             {
                 method: "PATCH"
             }
