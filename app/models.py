@@ -1,5 +1,3 @@
-from datetime import datetime
-
 
 def create_appointments_table(connection):
     connection.execute("""
