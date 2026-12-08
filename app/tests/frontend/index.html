@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aarti AI Dental Assistant</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <h1>Welcome to Aarti AI Dental Clinic</h1>
+    <p>Your smart dental appointment assistant.</p>
+
+    <!-- BOOK APPOINTMENT -->
+    <h2>Book Your Appointment</h2>
+
+    <form id="appointmentForm">
+
+        <input type="text" id="patient_name"
+            placeholder="Patient Name" required>
+
+        <input type="tel" id="phone"
+            placeholder="Phone Number" required>
+
+        <select id="service_type" required>
+            <option value="">Select Service</option>
+            <option>Dental Checkup</option>
+            <option>Teeth Cleaning</option>
+            <option>Root Canal</option>
+            <option>Dental Filling</option>
+        </select>
+
+        <input type="date" id="appointment_date" required>
+        <input type="time" id="appointment_time" required>
+
+        <button type="submit">Book Appointment</button>
+
+    </form>
+
+    <div id="bookingResult"></div>
+
+    <hr>
+
+    <!-- ADMIN DASHBOARD -->
+    <h2>Admin Dashboard</h2>
+
+    <button onclick="loadAppointments()">
+        View All Appointments
+    </button>
+
+    <!-- DASHBOARD ANALYTICS -->
+    <div class="dashboard-cards">
+
+        <div class="stat-card">
+            <h3>Total Appointments</h3>
+            <h2 id="totalCount">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>Booked Appointments</h3>
+            <h2 id="bookedCount">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>Cancelled Appointments</h3>
+            <h2 id="cancelledCount">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>Completed Appointments</h3>
+            <h2 id="completedCount">0</h2>
+        </div>
+
+    </div>
+
+    <!-- SEARCH APPOINTMENTS -->
+    <input
+        type="text"
+        id="searchAppointment"
+        placeholder="Search by patient name or phone number"
+        oninput="searchAppointments()"
+    >
+
+    <!-- APPOINTMENT STATUS FILTER -->
+    <select id="statusFilter" onchange="filterAppointments()">
+        <option value="all">All Appointments</option>
+        <option value="booked">Booked</option>
+        <option value="completed">Completed</option>
+        <option value="cancelled">Cancelled</option>
+    </select>
+
+    <!-- APPOINTMENTS LIST -->
+    <div id="appointmentsList"></div>
+
+    <!-- RESCHEDULE MODAL -->
+    <div id="rescheduleModal" class="modal">
+
+        <div class="modal-content">
+
+            <h2>Reschedule Appointment</h2>
+
+            <p>Choose your new appointment date and time.</p>
+
+            <input type="date" id="newDate" required>
+            <input type="time" id="newTime" required>
+
+            <button onclick="submitReschedule()">
+                Save Changes
+            </button>
+
+            <button onclick="closeReschedule()">
+                Cancel
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- APPOINTMENT DETAILS MODAL -->
+    <div id="detailsModal" class="modal">
+
+        <div class="modal-content">
+
+            <h2>Appointment Details</h2>
+
+            <div id="appointmentDetails"></div>
+
+            <button onclick="closeDetails()">
+                Close
+            </button>
+
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

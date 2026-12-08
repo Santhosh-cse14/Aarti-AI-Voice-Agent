@@ -1,0 +1,187 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f0f8ff;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+}
+
+h1 {
+    color: #0077b6;
+    margin-top: 100px;
+}
+
+p {
+    color: #555;
+    font-size: 18px;
+}
+
+button {
+    background-color: #0077b6;
+    color: white;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #005f8a;
+}
+
+h1 {
+    color: #023e8a;
+    font-size: 32px;
+    margin-top: 40px;
+}
+
+h2 {
+    color: #0077b6;
+    margin-top: 30px;
+}
+
+
+/* Admin Dashboard */
+
+#appointmentsList {
+    margin: 25px auto;
+    width: 95%;
+    overflow-x: auto;
+}
+
+#appointmentsList table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+    font-size: 14px;
+}
+
+#appointmentsList th {
+    background-color: #023e8a;
+    color: white;
+    padding: 14px;
+}
+
+#appointmentsList td {
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+}
+
+#appointmentsList tr:nth-child(even) {
+    background-color: #f0f8ff;
+}
+
+#appointmentsList tr:hover {
+    background-color: #e0f1ff;
+}
+
+#appointmentsList td:last-child {
+    font-weight: bold;
+    text-transform: capitalize;
+}
+/* Appointment Status Badges */
+
+.status-badge {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.status-badge.booked {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.status-badge.cancelled {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+/* RESCHEDULE MODAL */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+.modal-content {
+    background: white;
+    margin: 10% auto;
+    padding: 25px;
+    border-radius: 15px;
+    width: 90%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+
+.modal-content h2 {
+    margin: 0;
+    color: #173b68;
+}
+
+.modal-content input {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+.modal-content button {
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+/* SEARCH APPOINTMENTS */
+#searchAppointment {
+    display: block;
+    width: 80%;
+    max-width: 400px;
+    margin: 20px auto;
+    padding: 12px;
+    border: 2px solid #0077b6;
+    border-radius: 8px;
+    font-size: 15px;
+    background-color: white;
+    color: #333;
+}
+/* DASHBOARD ANALYTICS CARDS */
+
+.dashboard-cards {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin: 25px auto;
+    width: 95%;
+}
+
+.stat-card {
+    background: white;
+    width: 220px;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    border-top: 5px solid #0077b6;
+}
+
+.stat-card h3 {
+    color: #555;
+    font-size: 16px;
+}
+
+.stat-card h2 {
+    color: #023e8a;
+    font-size: 30px;
+    margin: 10px 0;
+}
