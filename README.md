@@ -218,7 +218,7 @@ GitHub Actions is configured to run automated tests when code changes are pushed
 Latest verified workflow:
 
 - Workflow: Aarti AI Voice Agent Tests
-- Commit: `118cee6`
+- Commit: 64cde10
 - Status: Successful
 
 This helps maintain backend test reliability and database isolation.
