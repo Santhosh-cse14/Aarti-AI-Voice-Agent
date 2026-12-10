@@ -267,3 +267,19 @@ This is an educational demonstration project.
 Use dummy patient data only. Do not store real patient medical or personal information.
 
 The appointment records and clinic interactions used during testing are demonstration data and do not represent real clinic bookings.
+## Latest End-to-End Verification (December 10, 2026)
+
+The following workflows were tested successfully:
+
+- [x] Appointment availability check
+- [x] Appointment booking through the AI voice agent
+- [x] Appointment lookup by phone number
+- [x] Appointment details verification
+- [x] Appointment rescheduling
+- [x] Appointment cancellation
+- [x] Database verification after booking, rescheduling, and cancellation
+- [x] Invalid appointment ID handling (404 Not Found)
+- [x] Frontend dashboard, search, and filters
+- [x] Backend automated tests (9 passed)
+
+All appointment workflows were tested using demo data. No real patient appointments were created.
