@@ -3,3 +3,5 @@ uvicorn
 pydantic
 pytest
 httpx
+pg8000
+python-dotenv

@@ -23,7 +23,6 @@ class SarvamPayload(BaseModel):
 
 
 def parse_sarvam_payload(data):
-    """Convert Sarvam's JSON string payload into appointment fields."""
     try:
         parsed = json.loads(data.payload)
         return AppointmentRequest(**parsed)
@@ -59,10 +58,8 @@ def read_appointments():
     return get_all_appointments()
 
 
-# SEARCH APPOINTMENTS USING PHONE NUMBER
 @router.get("/appointments/search")
 def search_appointments(phone: str):
-
     connection = get_connection()
 
     try:
@@ -71,15 +68,19 @@ def search_appointments(phone: str):
             SELECT id, patient_name, phone, service_type,
                    appointment_date, appointment_time, status
             FROM appointments
-            WHERE phone = ?
+            WHERE phone = %s
             ORDER BY id DESC
             """,
             (phone,)
         )
 
-        appointments = [
-            dict(row) for row in cursor.fetchall()
-        ]
+        appointments = []
+
+        for row in cursor.fetchall():
+            item = dict(row)
+            item["appointment_date"] = str(item["appointment_date"])
+            item["appointment_time"] = item["appointment_time"].strftime("%H:%M:%S")
+            appointments.append(item)
 
     finally:
         connection.close()
@@ -90,7 +91,6 @@ def search_appointments(phone: str):
     }
 
 
-# CHECK APPOINTMENT AVAILABILITY
 @router.get("/appointments/availability")
 def check_availability(appointment_date: date):
 
@@ -107,31 +107,21 @@ def check_availability(appointment_date: date):
             """
             SELECT appointment_time
             FROM appointments
-            WHERE appointment_date = ?
+            WHERE appointment_date = %s
             AND status != 'cancelled'
             """,
-            (str(appointment_date),)
+            (appointment_date,)
         )
         booked_records = cursor.fetchall()
+
     finally:
         connection.close()
 
     booked_times = set()
 
     for record in booked_records:
-        raw_time = str(record["appointment_time"])
-
-        try:
-            parsed_time = time.fromisoformat(raw_time)
-        except ValueError:
-            try:
-                parsed_time = datetime.strptime(
-                    raw_time, "%I:%M %p"
-                ).time()
-            except ValueError:
-                continue
-
-        booked_times.add(parsed_time.strftime("%H:%M"))
+        raw_time = record["appointment_time"]
+        booked_times.add(raw_time.strftime("%H:%M"))
 
     available_slots = []
 
@@ -203,6 +193,7 @@ def sarvam_reschedule_appointment(
     try:
         parsed_payload = json.loads(data.payload)
         update_data = AppointmentUpdate(**parsed_payload)
+
     except (ValueError, TypeError, ValidationError):
         raise HTTPException(
             status_code=422,
@@ -260,13 +251,15 @@ def update_appointment_status(
         cursor = connection.execute(
             """
             UPDATE appointments
-            SET status = ?
-            WHERE id = ? AND status != 'cancelled'
+            SET status = %s
+            WHERE id = %s AND status != 'cancelled'
             """,
             (status, appointment_id)
         )
+
         connection.commit()
         updated = cursor.rowcount
+
     finally:
         connection.close()
 

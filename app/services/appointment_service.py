@@ -7,18 +7,25 @@ def book_appointment(data):
     connection = get_connection()
 
     try:
-        # Prevent two simultaneous bookings for the same slot
-        connection.execute("BEGIN IMMEDIATE")
+        # Prevent simultaneous bookings for the same slot
+        slot_key = (
+            f"{data.appointment_date}-{data.appointment_time}"
+        )
+
+        connection.execute(
+            "SELECT pg_advisory_xact_lock(hashtext(%s))",
+            (slot_key,)
+        )
 
         existing = connection.execute(
             """
             SELECT id
             FROM appointments
-            WHERE appointment_date = ?
-            AND time(appointment_time) = time(?)
+            WHERE appointment_date = %s
+            AND appointment_time = %s
             AND status != 'cancelled'
             """,
-            (str(data.appointment_date), str(data.appointment_time))
+            (data.appointment_date, data.appointment_time)
         ).fetchone()
 
         if existing:
@@ -30,20 +37,23 @@ def book_appointment(data):
         cursor = connection.execute(
             """
             INSERT INTO appointments
-            (patient_name, phone, service_type, appointment_date, appointment_time)
-            VALUES (?, ?, ?, ?, ?)
+            (patient_name, phone, service_type,
+             appointment_date, appointment_time)
+            VALUES (%s, %s, %s, %s, %s)
+            RETURNING id
             """,
             (
                 data.patient_name.strip(),
                 data.phone,
                 data.service_type.strip(),
-                str(data.appointment_date),
-                str(data.appointment_time)
+                data.appointment_date,
+                data.appointment_time
             )
         )
 
+        appointment_id = cursor.fetchone()["id"]
         connection.commit()
-        return cursor.lastrowid
+        return appointment_id
 
     except Exception:
         connection.rollback()
@@ -57,9 +67,10 @@ def get_all_appointments():
     connection = get_connection()
 
     try:
-        cursor = connection.execute("SELECT * FROM appointments")
-        appointments = cursor.fetchall()
-        return [dict(appointment) for appointment in appointments]
+        cursor = connection.execute(
+            "SELECT * FROM appointments ORDER BY id DESC"
+        )
+        return [dict(row) for row in cursor.fetchall()]
     finally:
         connection.close()
 
@@ -69,7 +80,7 @@ def get_appointment_by_id(appointment_id):
 
     try:
         cursor = connection.execute(
-            "SELECT * FROM appointments WHERE id = ?",
+            "SELECT * FROM appointments WHERE id = %s",
             (appointment_id,)
         )
         appointment = cursor.fetchone()
@@ -82,10 +93,18 @@ def update_appointment(appointment_id, appointment_date, appointment_time):
     connection = get_connection()
 
     try:
-        connection.execute("BEGIN IMMEDIATE")
+        slot_key = f"{appointment_date}-{appointment_time}"
+
+        connection.execute(
+            "SELECT pg_advisory_xact_lock(hashtext(%s))",
+            (slot_key,)
+        )
 
         existing_appointment = connection.execute(
-            "SELECT id FROM appointments WHERE id = ?",
+            """
+            SELECT id FROM appointments
+            WHERE id = %s AND status != 'cancelled'
+            """,
             (appointment_id,)
         ).fetchone()
 
@@ -96,16 +115,12 @@ def update_appointment(appointment_id, appointment_date, appointment_time):
             """
             SELECT id
             FROM appointments
-            WHERE appointment_date = ?
-            AND time(appointment_time) = time(?)
+            WHERE appointment_date = %s
+            AND appointment_time = %s
             AND status != 'cancelled'
-            AND id != ?
+            AND id != %s
             """,
-            (
-                str(appointment_date),
-                str(appointment_time),
-                appointment_id
-            )
+            (appointment_date, appointment_time, appointment_id)
         ).fetchone()
 
         if conflicting_slot:
@@ -117,10 +132,11 @@ def update_appointment(appointment_id, appointment_date, appointment_time):
         cursor = connection.execute(
             """
             UPDATE appointments
-            SET appointment_date = ?, appointment_time = ?
-            WHERE id = ?
+            SET appointment_date = %s,
+                appointment_time = %s
+            WHERE id = %s AND status != 'cancelled'
             """,
-            (str(appointment_date), str(appointment_time), appointment_id)
+            (appointment_date, appointment_time, appointment_id)
         )
 
         connection.commit()
@@ -142,12 +158,13 @@ def cancel_appointment(appointment_id):
             """
             UPDATE appointments
             SET status = 'cancelled'
-            WHERE id = ?
+            WHERE id = %s
             """,
             (appointment_id,)
         )
 
         connection.commit()
         return cursor.rowcount
+
     finally:
         connection.close()

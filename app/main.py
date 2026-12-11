@@ -1,5 +1,4 @@
 
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -12,6 +11,7 @@ app = FastAPI(title="Aarti AI Voice Agent")
 
 def initialize_database():
     connection = get_connection()
+
     try:
         create_appointments_table(connection)
     finally:
@@ -23,11 +23,11 @@ initialize_database()
 
 app.add_middleware(
     CORSMiddleware,
- allow_origins=[
-    "http://127.0.0.1:5500",
-    "http://localhost:5500",
-    "https://aarti-ai-voice-agent-1.onrender.com"
-],
+    allow_origins=[
+        "http://127.0.0.1:5500",
+        "http://localhost:5500",
+        "https://aarti-ai-voice-agent-1.onrender.com"
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
