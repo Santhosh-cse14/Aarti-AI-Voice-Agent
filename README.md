@@ -1,12 +1,20 @@
 # 🦷 Aarti AI Voice Agent
 
-An AI-powered dental clinic appointment management system built using **Python, FastAPI, SQLite, HTML, CSS, JavaScript, and Sarvam AI**.
+An AI-powered dental clinic appointment management system built using **Python, FastAPI, Neon PostgreSQL, HTML, CSS, JavaScript, and Sarvam AI**.
 
-Aarti is an AI-powered dental clinic receptionist that supports appointment management through a web dashboard, REST APIs, and Tamil/English voice interaction.
+Aarti is an AI dental clinic receptionist that supports appointment management through a web dashboard, REST APIs, and Tamil/English voice interactions.
 
-This project demonstrates practical backend development, database integration, AI voice-agent integration, and automated software testing.
+This project demonstrates practical backend development, cloud database integration, AI voice-agent integration, frontend development, and automated software testing.
 
-## 🚀 Features
+## 🚀 Live Demo
+
+- **Backend API:** https://aarti-ai-voice-agent.onrender.com
+- **API Documentation:** https://aarti-ai-voice-agent.onrender.com/docs
+- **Frontend Dashboard:** https://aarti-ai-voice-agent-1.onrender.com
+
+*Note: The hosted services may take some time to wake up when using a free hosting plan.*
+
+## ✨ Features
 
 ### Appointment Management
 - Book dental appointments
@@ -17,23 +25,32 @@ This project demonstrates practical backend development, database integration, A
 - Mark appointments as completed
 - Search appointments by patient name or phone number
 - Filter appointments by status
+- Check available appointment slots
 
 ### AI Voice Agent
 - Tamil and English voice interaction
 - AI-powered dental clinic receptionist
 - Voice-based appointment booking
 - Check appointment availability
-- Find existing appointments
-- Confirm appointment details
+- Find appointments using phone numbers
+- Retrieve appointment details and status
 - Reschedule appointments
 - Cancel appointments after user confirmation
-- Sarvam AI API integration
+- Sarvam AI integration
 
-### Dashboard and Backend
-- Admin dashboard with appointment analytics
+### Admin Dashboard
+- View all appointments
+- Track total appointments
+- Monitor booked, cancelled, and completed appointments
+- View individual appointment details
+- Manage appointment status
+- Search and filter appointment records
+
+### Backend and Database
 - REST API using FastAPI
-- SQLite database integration
-- Input validation
+- Neon PostgreSQL cloud database
+- Database integration using pg8000
+- Input validation using Pydantic
 - Secure frontend rendering
 - Automated testing using Pytest
 - GitHub Actions CI workflow
@@ -44,12 +61,13 @@ This project demonstrates practical backend development, database integration, A
 |---|---|
 | Python | Backend programming |
 | FastAPI | REST API development |
-| SQLite | Database management |
+| Neon PostgreSQL | Cloud database |
+| pg8000 | PostgreSQL driver |
 | HTML | Frontend structure |
 | CSS | Frontend styling |
 | JavaScript | Frontend functionality |
-| Sarvam AI | AI voice-agent integration |
-| ngrok | Exposing local backend for external integration |
+| Sarvam AI | Tamil/English voice agent |
+| Render | Cloud deployment |
 | Pytest | Automated testing |
 | Git & GitHub | Version control |
 | GitHub Actions | Continuous integration |
@@ -78,14 +96,13 @@ Aarti_AI_Voice_Agent/
 │
 ├── .github/
 │   └── workflows/
-│       └── main.yml
 │
 ├── .gitignore
 ├── requirements.txt
 └── README.md
 ```
 
-## ⚙️ Installation and Setup
+## ⚙️ Local Installation and Setup
 
 ### 1. Clone the Repository
 
@@ -102,7 +119,7 @@ cd Aarti-AI-Voice-Agent
 ### 3. Create a Virtual Environment
 
 ```bash
-py -m venv .venv
+py -3.13 -m venv .venv
 ```
 
 ### 4. Activate the Virtual Environment
@@ -119,6 +136,12 @@ Windows PowerShell:
 py -m pip install -r requirements.txt
 ```
 
+### 6. Configure Environment Variables
+
+Configure the required database connection environment variable using your own Neon PostgreSQL connection details.
+
+Keep credentials in environment variables. Never commit database passwords, API keys, or other secrets to GitHub.
+
 ## ▶️ Run the Backend
 
 Start the FastAPI application:
@@ -133,9 +156,7 @@ http://127.0.0.1:8000
 
 ### API Documentation
 
-FastAPI provides interactive API documentation.
-
-Open:
+Open the interactive Swagger documentation:
 
 http://127.0.0.1:8000/docs
 
@@ -144,84 +165,109 @@ http://127.0.0.1:8000/docs
 1. Open the project in VS Code.
 2. Navigate to `app/tests/frontend/index.html`.
 3. Open the file using the VS Code Live Server extension.
-4. Access the frontend through the browser.
+4. Access the frontend through your browser.
 
-The frontend communicates with the local FastAPI backend.
+The frontend communicates with the FastAPI backend.
 
-## 🤖 AI Voice Agent Integration
+## 🤖 Sarvam AI Voice Agent Integration
 
-Aarti AI Voice Agent integrates with Sarvam AI for Tamil and English voice-based interactions.
+Aarti integrates with Sarvam AI to support Tamil and English voice-based appointment management.
 
-The backend API is connected to the voice agent through API tools.
+The voice agent communicates with the backend through configured API tools.
 
 ### Supported Voice Workflows
 
-- Check appointment availability
-- Find appointments using a phone number
-- Search appointments by date
-- Confirm appointment details
-- Book appointments
-- Reschedule appointments
-- Cancel appointments after confirmation
+1. Check appointment availability.
+2. Find appointments using a phone number.
+3. Retrieve appointment details and status.
+4. Book a new appointment.
+5. Reschedule an existing appointment.
+6. Cancel an appointment after user confirmation.
 
-**Integration Setup:**
+### Integration Architecture
 
-- FastAPI backend
-- Sarvam AI voice agent
-- API tool configuration
-- ngrok tunnel for external API access
+```text
+User
+  |
+  v
+Sarvam AI Voice Agent
+  |
+  v
+Configured API Tools
+  |
+  v
+FastAPI Backend
+  |
+  v
+Neon PostgreSQL Database
+  |
+  v
+Frontend Admin Dashboard
+```
 
-Note: The backend and ngrok tunnel must be running when using the locally hosted API with the external voice agent.
+The deployed backend is hosted on Render, allowing the external voice agent to access the API without requiring a local ngrok tunnel.
 
 ## 🧪 Automated Testing
 
-Run the test suite:
+Run the backend test suite:
 
 ```bash
-py -m pytest
+py -3.13 -m pytest
 ```
 
-The project uses Pytest for automated backend testing.
-
-**Latest verified backend test result:**
+Latest verified local backend test result:
 
 ```text
 9 passed
 ```
 
-## ✅ Integration Test Results
+## ✅ Integration Testing Results
 
-The following AI voice-agent workflows were tested successfully.
+The following workflows were tested successfully using synthetic demonstration data.
 
-| No. | Integration Test | Result |
+| No. | Test Case | Result |
 |---|---|---|
 | 1 | Appointment Availability | PASS |
-| 2 | Find Appointment | PASS |
-| 3 | Date-based Appointment Search | PASS |
-| 4 | Appointment Confirmation | PASS |
-| 5 | Reschedule Appointment | PASS |
-| 6 | Cancel Appointment | PASS |
-
-**Overall Integration Test Result: 6/6 PASSED**
+| 2 | Voice Appointment Booking | PASS |
+| 3 | Find Appointment by Phone | PASS |
+| 4 | Appointment Details Retrieval | PASS |
+| 5 | Appointment Status Lookup | PASS |
+| 6 | Voice Appointment Rescheduling | PASS |
+| 7 | Voice Appointment Cancellation | PASS |
+| 8 | Frontend Appointment Booking | PASS |
+| 9 | Frontend Rescheduling | PASS |
+| 10 | Frontend Cancellation | PASS |
+| 11 | Mark Appointment as Completed | PASS |
+| 12 | Frontend Dashboard Synchronization | PASS |
 
 ### Database Verification
 
-Reschedule and cancellation workflows were verified against the backend database.
+The following operations were verified against the Neon PostgreSQL database:
 
-- Reschedule: Updated appointment date and time successfully.
-- Cancellation: Appointment status successfully changed to `cancelled`.
+- New appointments were saved successfully.
+- Appointment availability reflected existing bookings.
+- Rescheduled dates and times were updated.
+- Cancelled appointments had their status changed to `cancelled`.
+- Completed appointments had their status changed to `completed`.
+- Frontend dashboard displayed the updated records.
+
+### Voice Agent Verification
+
+- Tamil conversation and responses were tested.
+- Availability tool returned the requested date and available slots.
+- Booking tool returned a valid appointment ID.
+- Find appointment tool retrieved matching appointment records.
+- Reschedule tool updated the appointment successfully.
+- Cancel tool cancelled the appointment after confirmation.
+- Status enquiry returned the correct appointment information.
 
 ## 🔄 Continuous Integration
 
 GitHub Actions is configured to run automated tests when code changes are pushed to GitHub.
 
-Latest verified workflow:
+Latest verified workflow status: Successful.
 
-- Workflow: Aarti AI Voice Agent Tests
-- Commit: 64cde10
-- Status: Successful
-
-This helps maintain backend test reliability and database isolation.
+This helps maintain backend test reliability and code quality.
 
 ## 🎯 Project Objective
 
@@ -229,24 +275,24 @@ The objective of this project is to develop a practical AI-powered dental clinic
 
 - Python backend development
 - REST API development
-- Database management
+- PostgreSQL database management
+- Cloud deployment
 - Frontend and backend integration
-- AI and voice-agent integration
-- API testing
-- Input validation and secure rendering
+- AI voice-agent integration
+- Tamil/English conversational interfaces
+- API testing and validation
 - Automated testing
 - Git and GitHub workflows
 - Continuous Integration
 
 ## 🔮 Future Improvements
 
-- Advanced conversational AI capabilities
-- Improved voice recognition in noisy environments
 - Appointment reminders and notifications
-- Production database integration
-- Cloud deployment
+- Improved speech recognition in noisy environments
 - Authentication and role-based access control
+- Advanced conversational AI capabilities
 - Enhanced analytics dashboard
+- Production-grade monitoring and logging
 
 ## 👨‍💻 Developer
 
@@ -264,22 +310,13 @@ https://github.com/Santhosh-cse14/Aarti-AI-Voice-Agent
 
 This is an educational demonstration project.
 
-Use dummy patient data only. Do not store real patient medical or personal information.
+All appointment records and patient details used during testing are synthetic demo data. This project does not create real clinic appointments.
 
-The appointment records and clinic interactions used during testing are demonstration data and do not represent real clinic bookings.
-## Latest End-to-End Verification (December 10, 2026)
+Do not use real patient personal or medical information in the demonstration environment.
 
-The following workflows were tested successfully:
+---
 
-- [x] Appointment availability check
-- [x] Appointment booking through the AI voice agent
-- [x] Appointment lookup by phone number
-- [x] Appointment details verification
-- [x] Appointment rescheduling
-- [x] Appointment cancellation
-- [x] Database verification after booking, rescheduling, and cancellation
-- [x] Invalid appointment ID handling (404 Not Found)
-- [x] Frontend dashboard, search, and filters
-- [x] Backend automated tests (9 passed)
-
-All appointment workflows were tested using demo data. No real patient appointments were created.
+**Project:** Aarti AI Voice Agent  
+**Latest End-to-End Verification:** December 11, 2026  
+**Backend Tests:** 9 Passed  
+**Voice Integration:** Booking, Lookup, Rescheduling, and Cancellation Verified
