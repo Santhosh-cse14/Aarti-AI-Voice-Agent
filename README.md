@@ -57,6 +57,10 @@ This project demonstrates backend development, cloud database integration, AI vo
 - Automated testing using Pytest
 - GitHub Actions CI workflow
 
+## 📸 Dashboard Preview
+
+![Aarti AI Voice Agent Dashboard](dashboard.png)
+
 ## 🛠️ Tech Stack
 
 | Technology | Purpose |
