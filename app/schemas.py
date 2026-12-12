@@ -34,8 +34,8 @@ class AppointmentRequest(BaseModel):
     @field_validator("appointment_time")
     @classmethod
     def validate_appointment_time(cls, value: time):
-        if value < time(9, 0) or value >= time(18, 0):
-            raise ValueError("Appointment time must be between 09:00 AM and 06:00 PM")
+        if value < time(10, 0) or value >= time(18, 0):
+            raise ValueError("Appointment time must be between 10:00 AM and 06:00 PM")
         return value
 
 
@@ -53,6 +53,6 @@ class AppointmentUpdate(BaseModel):
     @field_validator("appointment_time")
     @classmethod
     def validate_appointment_time(cls, value: time):
-        if value < time(9, 0) or value >= time(18, 0):
-            raise ValueError("Appointment time must be between 09:00 AM and 06:00 PM")
+        if value < time(10, 0) or value >= time(18, 0):
+            raise ValueError("Appointment time must be between 10:00 AM and 06:00 PM")
         return value
