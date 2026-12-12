@@ -12,16 +12,24 @@
     <h1>Welcome to Aarti AI Dental Clinic</h1>
     <p>Your smart dental appointment assistant.</p>
 
-    <!-- BOOK APPOINTMENT -->
+    <!-- PUBLIC BOOKING -->
     <h2>Book Your Appointment</h2>
 
     <form id="appointmentForm">
 
-        <input type="text" id="patient_name"
-            placeholder="Patient Name" required>
+        <input
+            type="text"
+            id="patient_name"
+            placeholder="Patient Name"
+            required
+        >
 
-        <input type="tel" id="phone"
-            placeholder="Phone Number" required>
+        <input
+            type="tel"
+            id="phone"
+            placeholder="Phone Number"
+            required
+        >
 
         <select id="service_type" required>
             <option value="">Select Service</option>
@@ -42,97 +50,139 @@
 
     <hr>
 
+    <!-- ADMIN LOGIN -->
+    <section id="adminLoginSection">
+
+        <h2>Admin Login</h2>
+
+        <form id="adminLoginForm">
+
+            <input
+                type="text"
+                id="adminUsername"
+                placeholder="Admin Username"
+                autocomplete="username"
+                required
+            >
+
+            <input
+                type="password"
+                id="adminPassword"
+                placeholder="Admin Password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit">Login</button>
+
+        </form>
+
+        <p id="loginResult" role="alert"></p>
+
+    </section>
+
     <!-- ADMIN DASHBOARD -->
-    <h2>Admin Dashboard</h2>
+    <section id="adminDashboard" hidden>
 
-    <button onclick="loadAppointments()">
-        View All Appointments
-    </button>
+        <h2>Admin Dashboard</h2>
 
-    <!-- DASHBOARD ANALYTICS -->
-    <div class="dashboard-cards">
+        <button onclick="loadAppointments()">
+            View All Appointments
+        </button>
 
-        <div class="stat-card">
-            <h3>Total Appointments</h3>
-            <h2 id="totalCount">0</h2>
-        </div>
+        <button onclick="adminLogout()">
+            Logout
+        </button>
 
-        <div class="stat-card">
-            <h3>Booked Appointments</h3>
-            <h2 id="bookedCount">0</h2>
-        </div>
+        <!-- DASHBOARD ANALYTICS -->
+        <div class="dashboard-cards">
 
-        <div class="stat-card">
-            <h3>Cancelled Appointments</h3>
-            <h2 id="cancelledCount">0</h2>
-        </div>
+            <div class="stat-card">
+                <h3>Total Appointments</h3>
+                <h2 id="totalCount">0</h2>
+            </div>
 
-        <div class="stat-card">
-            <h3>Completed Appointments</h3>
-            <h2 id="completedCount">0</h2>
-        </div>
+            <div class="stat-card">
+                <h3>Booked Appointments</h3>
+                <h2 id="bookedCount">0</h2>
+            </div>
 
-    </div>
+            <div class="stat-card">
+                <h3>Cancelled Appointments</h3>
+                <h2 id="cancelledCount">0</h2>
+            </div>
 
-    <!-- SEARCH APPOINTMENTS -->
-    <input
-        type="text"
-        id="searchAppointment"
-        placeholder="Search by patient name or phone number"
-        oninput="searchAppointments()"
-    >
-
-    <!-- APPOINTMENT STATUS FILTER -->
-    <select id="statusFilter" onchange="filterAppointments()">
-        <option value="all">All Appointments</option>
-        <option value="booked">Booked</option>
-        <option value="completed">Completed</option>
-        <option value="cancelled">Cancelled</option>
-    </select>
-
-    <!-- APPOINTMENTS LIST -->
-    <div id="appointmentsList"></div>
-
-    <!-- RESCHEDULE MODAL -->
-    <div id="rescheduleModal" class="modal">
-
-        <div class="modal-content">
-
-            <h2>Reschedule Appointment</h2>
-
-            <p>Choose your new appointment date and time.</p>
-
-            <input type="date" id="newDate" required>
-            <input type="time" id="newTime" required>
-
-            <button onclick="submitReschedule()">
-                Save Changes
-            </button>
-
-            <button onclick="closeReschedule()">
-                Cancel
-            </button>
+            <div class="stat-card">
+                <h3>Completed Appointments</h3>
+                <h2 id="completedCount">0</h2>
+            </div>
 
         </div>
 
-    </div>
+        <!-- SEARCH APPOINTMENTS -->
+        <input
+            type="text"
+            id="searchAppointment"
+            placeholder="Search by patient name or phone number"
+            oninput="searchAppointments()"
+        >
 
-    <!-- APPOINTMENT DETAILS MODAL -->
-    <div id="detailsModal" class="modal">
+        <!-- APPOINTMENT STATUS FILTER -->
+        <select
+            id="statusFilter"
+            onchange="filterAppointments()"
+        >
+            <option value="all">All Appointments</option>
+            <option value="booked">Booked</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+        </select>
 
-        <div class="modal-content">
+        <!-- APPOINTMENTS LIST -->
+        <div id="appointmentsList"></div>
 
-            <h2>Appointment Details</h2>
+        <!-- RESCHEDULE MODAL -->
+        <div id="rescheduleModal" class="modal">
 
-            <div id="appointmentDetails"></div>
+            <div class="modal-content">
 
-            <button onclick="closeDetails()">
-                Close
-            </button>
+                <h2>Reschedule Appointment</h2>
+
+                <p>Choose your new appointment date and time.</p>
+
+                <input type="date" id="newDate" required>
+                <input type="time" id="newTime" required>
+
+                <button onclick="submitReschedule()">
+                    Save Changes
+                </button>
+
+                <button onclick="closeReschedule()">
+                    Cancel
+                </button>
+
+            </div>
 
         </div>
 
-    </div>
+        <!-- APPOINTMENT DETAILS MODAL -->
+        <div id="detailsModal" class="modal">
+
+            <div class="modal-content">
+
+                <h2>Appointment Details</h2>
+
+                <div id="appointmentDetails"></div>
+
+                <button onclick="closeDetails()">
+                    Close
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
 
     <script src="script.js"></script>
 
