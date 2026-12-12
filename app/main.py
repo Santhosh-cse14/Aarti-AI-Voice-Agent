@@ -28,9 +28,9 @@ app.add_middleware(
         "http://localhost:5500",
         "https://aarti-ai-voice-agent-1.onrender.com"
     ],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type"],
 )
 
 app.include_router(appointments_router)
