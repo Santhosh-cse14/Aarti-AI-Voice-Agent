@@ -6,3 +6,5 @@ venv/
 .env
 .pytest_cache/
 /app/tests/frontend/script_backup.js
+.env.test
+.env.backup

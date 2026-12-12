@@ -1,19 +1,21 @@
 
 import os
-import tempfile
+from pathlib import Path
 
 import pytest
+from dotenv import load_dotenv
 
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-# Create a separate temporary database for automated tests.
-fd, TEST_DATABASE_PATH = tempfile.mkstemp(
-    prefix="aarti_pytest_",
-    suffix=".db"
-)
-os.close(fd)
+# Load the dedicated local test database connection.
+load_dotenv(PROJECT_ROOT / ".env.test", override=True)
 
-# Set this BEFORE importing the FastAPI application.
-os.environ["AARTI_DATABASE_PATH"] = TEST_DATABASE_PATH
+DATABASE_URL = os.getenv("DATABASE_URL")
+
+if not DATABASE_URL:
+    raise RuntimeError(
+        "DATABASE_URL missing in .env.test. Tests stopped for safety."
+    )
 
 
 @pytest.fixture(autouse=True)
