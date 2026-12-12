@@ -1,10 +1,12 @@
+
+
 # 🦷 Aarti AI Voice Agent
 
 An AI-powered dental clinic appointment management system built using **Python, FastAPI, Neon PostgreSQL, HTML, CSS, JavaScript, and Sarvam AI**.
 
 Aarti is an AI dental clinic receptionist that supports appointment management through a web dashboard, REST APIs, and Tamil/English voice interactions.
 
-This project demonstrates practical backend development, cloud database integration, AI voice-agent integration, frontend development, and automated software testing.
+This project demonstrates backend development, cloud database integration, AI voice-agent integration, frontend development, and automated software testing.
 
 ## 🚀 Live Demo
 
@@ -12,7 +14,7 @@ This project demonstrates practical backend development, cloud database integrat
 - **API Documentation:** https://aarti-ai-voice-agent.onrender.com/docs
 - **Frontend Dashboard:** https://aarti-ai-voice-agent-1.onrender.com
 
-*Note: The hosted services may take some time to wake up when using a free hosting plan.*
+*Note: Hosted services may take some time to wake up when using a free hosting plan.*
 
 ## ✨ Features
 
@@ -28,13 +30,13 @@ This project demonstrates practical backend development, cloud database integrat
 - Check available appointment slots
 
 ### AI Voice Agent
-- Tamil and English voice interaction
+- Tamil and English voice interactions
 - AI-powered dental clinic receptionist
 - Voice-based appointment booking
 - Check appointment availability
 - Find appointments using phone numbers
 - Retrieve appointment details and status
-- Reschedule appointments
+- Reschedule existing appointments
 - Cancel appointments after user confirmation
 - Sarvam AI integration
 
@@ -49,9 +51,9 @@ This project demonstrates practical backend development, cloud database integrat
 ### Backend and Database
 - REST API using FastAPI
 - Neon PostgreSQL cloud database
-- Database integration using pg8000
+- PostgreSQL integration using pg8000
 - Input validation using Pydantic
-- Secure frontend rendering
+- Frontend HTML escaping for displayed data
 - Automated testing using Pytest
 - GitHub Actions CI workflow
 
@@ -75,15 +77,29 @@ This project demonstrates practical backend development, cloud database integrat
 ## 📁 Project Structure
 
 ```text
-Aarti_AI_Voice_Agent/
+Aarti-AI-Voice-Agent/
+│
+├── .github/
+│   └── workflows/
+│       └── main.yml
 │
 ├── app/
 │   ├── database/
+│   │   ├── __init__.py
 │   │   └── db.py
 │   │
 │   ├── routes/
+│   │   ├── __init__.py
+│   │   └── appointments.py
+│   │
 │   ├── services/
+│   │   ├── __init__.py
+│   │   ├── appointment_service.py
+│   │   └── clinic_service.py
+│   │
 │   ├── tests/
+│   │   ├── conftest.py
+│   │   ├── test_appointments.py
 │   │   └── frontend/
 │   │       ├── index.html
 │   │       ├── script.js
@@ -91,11 +107,7 @@ Aarti_AI_Voice_Agent/
 │   │
 │   ├── main.py
 │   ├── models.py
-│   ├── schemas.py
-│   └── config.py
-│
-├── .github/
-│   └── workflows/
+│   └── schemas.py
 │
 ├── .gitignore
 ├── requirements.txt
@@ -103,6 +115,13 @@ Aarti_AI_Voice_Agent/
 ```
 
 ## ⚙️ Local Installation and Setup
+
+### Prerequisites
+
+- Python 3.12 (the version configured in GitHub Actions)
+- Git
+- VS Code
+- Neon PostgreSQL database
 
 ### 1. Clone the Repository
 
@@ -118,13 +137,13 @@ cd Aarti-AI-Voice-Agent
 
 ### 3. Create a Virtual Environment
 
-```bash
-py -3.13 -m venv .venv
+Windows PowerShell:
+
+```powershell
+py -3.12 -m venv .venv
 ```
 
 ### 4. Activate the Virtual Environment
-
-Windows PowerShell:
 
 ```powershell
 .venv\Scripts\Activate.ps1
@@ -132,33 +151,45 @@ Windows PowerShell:
 
 ### 5. Install Dependencies
 
-```bash
+```powershell
 py -m pip install -r requirements.txt
 ```
 
 ### 6. Configure Environment Variables
 
-Configure the required database connection environment variable using your own Neon PostgreSQL connection details.
+Create a `.env` file in the project root directory.
 
-Keep credentials in environment variables. Never commit database passwords, API keys, or other secrets to GitHub.
+Add your own Neon PostgreSQL connection string:
+
+```env
+DATABASE_URL=postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require
+```
+
+Replace the placeholder values with your actual Neon database credentials.
+
+**Important:** Never commit `.env` files, database passwords, API keys, or other secrets to GitHub. The `.gitignore` file already excludes `.env`.
 
 ## ▶️ Run the Backend
 
 Start the FastAPI application:
 
-```bash
+```powershell
 py -m uvicorn app.main:app --reload
 ```
 
 Backend URL:
 
+```text
 http://127.0.0.1:8000
+```
 
 ### API Documentation
 
 Open the interactive Swagger documentation:
 
+```text
 http://127.0.0.1:8000/docs
+```
 
 ## 🌐 Run the Frontend
 
@@ -167,7 +198,15 @@ http://127.0.0.1:8000/docs
 3. Open the file using the VS Code Live Server extension.
 4. Access the frontend through your browser.
 
-The frontend communicates with the FastAPI backend.
+The current frontend configuration uses the deployed Render backend.
+
+For local frontend-backend testing, update the `API_URL` in `app/tests/frontend/script.js` to:
+
+```javascript
+const API_URL = "http://127.0.0.1:8000";
+```
+
+Make sure the local FastAPI backend is running before testing the frontend locally.
 
 ## 🤖 Sarvam AI Voice Agent Integration
 
@@ -211,8 +250,8 @@ The deployed backend is hosted on Render, allowing the external voice agent to a
 
 Run the backend test suite:
 
-```bash
-py -3.13 -m pytest
+```powershell
+py -m pytest
 ```
 
 Latest verified local backend test result:
@@ -249,7 +288,7 @@ The following operations were verified against the Neon PostgreSQL database:
 - Rescheduled dates and times were updated.
 - Cancelled appointments had their status changed to `cancelled`.
 - Completed appointments had their status changed to `completed`.
-- Frontend dashboard displayed the updated records.
+- Frontend dashboard displayed updated records.
 
 ### Voice Agent Verification
 
@@ -257,17 +296,20 @@ The following operations were verified against the Neon PostgreSQL database:
 - Availability tool returned the requested date and available slots.
 - Booking tool returned a valid appointment ID.
 - Find appointment tool retrieved matching appointment records.
-- Reschedule tool updated the appointment successfully.
-- Cancel tool cancelled the appointment after confirmation.
-- Status enquiry returned the correct appointment information.
+- Reschedule tool updated an appointment successfully.
+- Cancel tool cancelled an appointment after confirmation.
+- Status enquiry returned appointment information.
 
 ## 🔄 Continuous Integration
 
-GitHub Actions is configured to run automated tests when code changes are pushed to GitHub.
+GitHub Actions is configured to run automated tests when code changes are pushed to GitHub or when a pull request is opened against the `main` branch.
+
+- CI platform: GitHub Actions
+- Test framework: Pytest
+- Configured Python version: 3.12
+- Database connection: GitHub Actions secret named `DATABASE_URL`
 
 Latest verified workflow status: Successful.
-
-This helps maintain backend test reliability and code quality.
 
 ## 🎯 Project Objective
 
@@ -320,3 +362,4 @@ Do not use real patient personal or medical information in the demonstration env
 **Latest End-to-End Verification:** December 11, 2026  
 **Backend Tests:** 9 Passed  
 **Voice Integration:** Booking, Lookup, Rescheduling, and Cancellation Verified
+
