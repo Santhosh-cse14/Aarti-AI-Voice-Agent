@@ -53,6 +53,7 @@ Aarti_AI_Voice_Agent/
 ├── .gitignore
 └── README.md
 ```
+
 ## ⚙️ Installation and Setup
 
 ### 1. Clone the repository
@@ -119,7 +120,6 @@ The project uses Pytest for backend testing.
 
 A separate test database configuration is used for local test execution.
 
-
 The test configuration loads the dedicated `.env.test` file to keep test database operations separate from the main database.
 
 Run tests using:
@@ -128,9 +128,25 @@ Run tests using:
 py -m pytest -v
 ```
 
-Latest local test result:
+Latest verified local test result:
 
-**9 tests passed.**
+**11 tests passed.**
+
+### API Edge-Case Testing
+
+The following seven planned API edge-case checks were successfully verified:
+
+| No. | Test Case | Result |
+|---|---|---|
+| 1 | Booking Validation | PASS |
+| 2 | Reschedule Validation | PASS |
+| 3 | Duplicate Booking Prevention | PASS |
+| 4 | Duplicate Reschedule Prevention | PASS |
+| 5 | Appointment Cancellation Status | PASS |
+| 6 | Appointment Status Update | PASS |
+| 7 | Cancelled Slot Availability Verification | PASS |
+
+**All 7 planned API edge-case checks passed.**
 
 ## 🗄️ Database
 
@@ -154,6 +170,15 @@ This project demonstrates practical skills in:
 - Frontend development
 - Automated software testing
 - Git and GitHub workflows
+
+## 🔐 Security Notes
+
+- Environment variables are used for database credentials.
+- `.env` files are excluded from Git tracking.
+- SQL queries use parameterized inputs.
+- CORS settings are restricted to configured frontend origins.
+- API authentication and role-based access control are not currently implemented.
+- This project is an educational demo and should not be used to manage real patient information.
 
 ## 👨‍💻 Developer
 
