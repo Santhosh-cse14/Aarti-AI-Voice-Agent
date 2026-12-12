@@ -6,3 +6,6 @@ pytest
 httpx
 pg8000
 python-dotenv
+
+PyJWT
+pwdlib[argon2]

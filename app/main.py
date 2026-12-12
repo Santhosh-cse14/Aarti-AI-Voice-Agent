@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.database.db import get_connection
 from app.models import create_appointments_table
 from app.routes.appointments import router as appointments_router
+from app.routes.auth_routes import router as auth_router
 
 app = FastAPI(title="Aarti AI Voice Agent")
 
@@ -30,10 +31,11 @@ app.add_middleware(
     ],
     allow_credentials=False,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 app.include_router(appointments_router)
+app.include_router(auth_router)
 
 
 @app.get("/")

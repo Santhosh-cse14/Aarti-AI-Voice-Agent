@@ -1,8 +1,18 @@
 
 from fastapi.testclient import TestClient
+
 from app.main import app
+from app.auth import create_access_token
+from app.config import ADMIN_USERNAME
 
 client = TestClient(app)
+
+# Generate a valid JWT for admin endpoint tests
+admin_token = create_access_token(ADMIN_USERNAME)
+
+admin_headers = {
+    "Authorization": f"Bearer {admin_token}"
+}
 
 
 def test_home():
@@ -73,7 +83,8 @@ def test_reschedule_appointment():
         json={
             "appointment_date": "2026-12-20",
             "appointment_time": "11:00:00"
-        }
+        },
+        headers=admin_headers
     )
 
     assert response.status_code == 200
@@ -95,7 +106,8 @@ def test_cancel_appointment():
     appointment_id = booking.json()["appointment_id"]
 
     response = client.delete(
-        f"/appointments/{appointment_id}"
+        f"/appointments/{appointment_id}",
+        headers=admin_headers
     )
 
     assert response.status_code == 200
@@ -103,7 +115,10 @@ def test_cancel_appointment():
 
 
 def test_appointment_not_found():
-    response = client.get("/appointments/99999")
+    response = client.get(
+        "/appointments/99999",
+        headers=admin_headers
+    )
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Appointment not found"
@@ -125,7 +140,10 @@ def test_past_appointment_date():
 
 
 def test_get_all_appointments():
-    response = client.get("/appointments")
+    response = client.get(
+        "/appointments",
+        headers=admin_headers
+    )
 
     assert response.status_code == 200
     assert isinstance(response.json(), list)
@@ -167,7 +185,14 @@ def test_invalid_reschedule_time():
         json={
             "appointment_date": "2026-12-20",
             "appointment_time": "20:30:00"
-        }
+        },
+        headers=admin_headers
     )
 
     assert response.status_code == 422
+
+
+def test_admin_appointments_require_authentication():
+    response = client.get("/appointments")
+
+    assert response.status_code == 401

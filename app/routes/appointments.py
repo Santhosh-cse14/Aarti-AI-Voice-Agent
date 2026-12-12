@@ -2,9 +2,10 @@
 import json
 from datetime import date, time, datetime, timedelta
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel, ValidationError
 
+from app.auth import verify_admin_token
 from app.schemas import AppointmentRequest, AppointmentUpdate
 from app.services.appointment_service import (
     book_appointment,
@@ -33,15 +34,18 @@ def parse_sarvam_payload(data):
         )
 
 
+# PUBLIC: Patient booking
 @router.post("/appointments")
 def create_appointment(data: AppointmentRequest):
     appointment_id = book_appointment(data)
+
     return {
         "message": "Appointment booked successfully",
         "appointment_id": appointment_id
     }
 
 
+# PUBLIC: Sarvam booking
 @router.post("/sarvam/appointments")
 def sarvam_create_appointment(data: SarvamPayload):
     appointment_data = parse_sarvam_payload(data)
@@ -53,13 +57,20 @@ def sarvam_create_appointment(data: SarvamPayload):
     }
 
 
+# ADMIN: View all appointments
 @router.get("/appointments")
-def read_appointments():
+def read_appointments(
+    admin: str = Depends(verify_admin_token)
+):
     return get_all_appointments()
 
 
+# ADMIN: Search appointments
 @router.get("/appointments/search")
-def search_appointments(phone: str):
+def search_appointments(
+    phone: str,
+    admin: str = Depends(verify_admin_token)
+):
     connection = get_connection()
 
     try:
@@ -91,6 +102,7 @@ def search_appointments(phone: str):
     }
 
 
+# PUBLIC: Check available slots
 @router.get("/appointments/availability")
 def check_availability(appointment_date: date):
 
@@ -149,8 +161,12 @@ def check_availability(appointment_date: date):
     }
 
 
+# ADMIN: View appointment details
 @router.get("/appointments/{appointment_id}")
-def read_appointment(appointment_id: int):
+def read_appointment(
+    appointment_id: int,
+    admin: str = Depends(verify_admin_token)
+):
     appointment = get_appointment_by_id(appointment_id)
 
     if appointment is None:
@@ -162,10 +178,12 @@ def read_appointment(appointment_id: int):
     return appointment
 
 
+# ADMIN: Reschedule appointment
 @router.put("/appointments/{appointment_id}")
 def reschedule_appointment(
     appointment_id: int,
-    data: AppointmentUpdate
+    data: AppointmentUpdate,
+    admin: str = Depends(verify_admin_token)
 ):
     updated = update_appointment(
         appointment_id,
@@ -185,6 +203,7 @@ def reschedule_appointment(
     }
 
 
+# PUBLIC: Sarvam rescheduling
 @router.put("/sarvam/appointments/{appointment_id}")
 def sarvam_reschedule_appointment(
     appointment_id: int,
@@ -218,8 +237,12 @@ def sarvam_reschedule_appointment(
     }
 
 
+# ADMIN: Cancel appointment
 @router.delete("/appointments/{appointment_id}")
-def cancel_existing_appointment(appointment_id: int):
+def cancel_existing_appointment(
+    appointment_id: int,
+    admin: str = Depends(verify_admin_token)
+):
     cancelled = cancel_appointment(appointment_id)
 
     if cancelled == 0:
@@ -234,10 +257,12 @@ def cancel_existing_appointment(appointment_id: int):
     }
 
 
+# ADMIN: Update appointment status
 @router.patch("/appointments/{appointment_id}/status")
 def update_appointment_status(
     appointment_id: int,
-    status: str
+    status: str,
+    admin: str = Depends(verify_admin_token)
 ):
     if status not in ["booked", "completed"]:
         raise HTTPException(
