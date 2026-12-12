@@ -1,10 +1,144 @@
 
 const API_URL = "https://aarti-ai-voice-agent.onrender.com";
 
+// ========================================
+// ADMIN AUTHENTICATION
+// ========================================
 
+const adminLoginForm = document.getElementById("adminLoginForm");
+const adminLoginSection = document.getElementById("adminLoginSection");
+const adminDashboard = document.getElementById("adminDashboard");
+const loginResult = document.getElementById("loginResult");
+
+let adminToken = sessionStorage.getItem("adminToken");
+
+function showAdminDashboard() {
+    adminLoginSection.hidden = true;
+    adminDashboard.hidden = false;
+}
+
+function adminLogout(message = "Logged out successfully.") {
+    sessionStorage.removeItem("adminToken");
+    adminToken = null;
+
+    adminDashboard.hidden = true;
+    adminLoginSection.hidden = false;
+
+    adminLoginForm.reset();
+    loginResult.textContent = message;
+
+    document.getElementById("appointmentsList").textContent = "";
+    document.getElementById("totalCount").textContent = "0";
+    document.getElementById("bookedCount").textContent = "0";
+    document.getElementById("cancelledCount").textContent = "0";
+    document.getElementById("completedCount").textContent = "0";
+}
+
+// ========================================
+// ADMIN AUTHENTICATED FETCH
+// ========================================
+
+async function adminFetch(url, options = {}) {
+    const token = sessionStorage.getItem("adminToken");
+
+    if (!token) {
+        adminLogout("Please log in to access the admin dashboard.");
+        throw new Error("Admin authentication required");
+    }
+
+    adminToken = token;
+
+    const headers = new Headers(options.headers || {});
+    headers.set("Authorization", `Bearer ${token}`);
+
+    const response = await fetch(url, {
+        ...options,
+        headers,
+        cache: "no-store"
+    });
+
+    if (response.status === 401) {
+        adminLogout("Your session has expired. Please log in again.");
+        throw new Error("Unauthorized: Please log in again.");
+    }
+
+    return response;
+}
+
+// ========================================
+// ADMIN LOGIN
+// ========================================
+
+adminLoginForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    loginResult.textContent = "Logging in...";
+
+    const loginData = {
+        username: document.getElementById("adminUsername").value.trim(),
+        password: document.getElementById("adminPassword").value
+    };
+
+    try {
+        const response = await fetch(`${API_URL}/admin/login`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(loginData),
+            cache: "no-store"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            loginResult.textContent = result.detail || "Login failed.";
+            return;
+        }
+
+        if (!result.access_token) {
+            loginResult.textContent = "Login failed: No access token received.";
+            return;
+        }
+
+        adminToken = result.access_token;
+        sessionStorage.setItem("adminToken", adminToken);
+
+        loginResult.textContent = "";
+        adminLoginForm.reset();
+
+        showAdminDashboard();
+
+        await loadAppointments();
+
+    } catch (error) {
+        loginResult.textContent =
+            "Backend connection failed. Please try again.";
+
+        console.error("Admin login error:", error);
+    }
+});
+
+// ========================================
+// RESTORE EXISTING SESSION
+// ========================================
+
+adminToken = sessionStorage.getItem("adminToken");
+
+if (adminToken) {
+    showAdminDashboard();
+    loadAppointments();
+} else {
+    adminDashboard.hidden = true;
+    adminLoginSection.hidden = false;
+}
+
+// ========================================
 // SAFE HTML TEXT
+// ========================================
+
 function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, function (character) {
+    return String(value ?? "").replace(/[&<>"']/g, function(character) {
         const characters = {
             "&": "&amp;",
             "<": "&lt;",
@@ -17,13 +151,17 @@ function escapeHTML(value) {
     });
 }
 
-
+// ========================================
 // BOOKING ELEMENTS
+// ========================================
+
 const appointmentForm = document.getElementById("appointmentForm");
 const bookingResult = document.getElementById("bookingResult");
 
+// ========================================
+// BOOK APPOINTMENT - PUBLIC API
+// ========================================
 
-// BOOK APPOINTMENT
 appointmentForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
@@ -69,34 +207,45 @@ appointmentForm.addEventListener("submit", async function(event) {
         bookingResult.append(heading, idText, thankYou);
 
         appointmentForm.reset();
-        loadAppointments();
+
+        if (adminToken) {
+            loadAppointments();
+        }
 
     } catch (error) {
         bookingResult.textContent =
             "Backend connection failed. Please check the server.";
 
-        console.error(error);
+        console.error("Booking error:", error);
     }
 });
 
+// ========================================
+// LOAD ALL APPOINTMENTS - ADMIN API
+// ========================================
 
-// LOAD ALL APPOINTMENTS
 async function loadAppointments() {
     const appointmentsList =
         document.getElementById("appointmentsList");
 
+    if (!adminToken) {
+        appointmentsList.textContent = "Please log in first.";
+        return;
+    }
+
     appointmentsList.textContent = "Loading appointments...";
 
     try {
-        const response = await fetch(`${API_URL}/appointments`);
+        const response = await adminFetch(`${API_URL}/appointments`);
 
         if (!response.ok) {
-            throw new Error("Unable to load appointments");
+            appointmentsList.textContent =
+                "Unable to load appointments. Please check authentication.";
+            return;
         }
 
         const appointments = await response.json();
 
-        // DASHBOARD COUNTS
         document.getElementById("totalCount").textContent =
             appointments.length;
 
@@ -151,13 +300,11 @@ async function loadAppointments() {
                     <td>${escapeHTML(appointment.service_type)}</td>
                     <td>${escapeHTML(appointment.appointment_date)}</td>
                     <td>${escapeHTML(appointment.appointment_time)}</td>
-
                     <td>
                         <span class="status-badge ${status}">
                             ${escapeHTML(status)}
                         </span>
                     </td>
-
                     <td>
                         <button onclick="viewAppointment(${id})">
                             View Details
@@ -191,27 +338,31 @@ async function loadAppointments() {
         applyAppointmentFilters();
 
     } catch (error) {
-        appointmentsList.textContent =
-            "Failed to load appointments.";
-
-        console.error(error);
+        appointmentsList.textContent = "Failed to load appointments.";
+        console.error("Load appointments error:", error);
     }
 }
 
-
+// ========================================
 // SEARCH APPOINTMENTS
+// ========================================
+
 function searchAppointments() {
     applyAppointmentFilters();
 }
 
-
+// ========================================
 // FILTER APPOINTMENTS
+// ========================================
+
 function filterAppointments() {
     applyAppointmentFilters();
 }
 
-
+// ========================================
 // APPLY SEARCH AND STATUS FILTER
+// ========================================
+
 function applyAppointmentFilters() {
     const searchValue = document
         .getElementById("searchAppointment")
@@ -242,23 +393,24 @@ function applyAppointmentFilters() {
     });
 }
 
+// ========================================
+// VIEW APPOINTMENT DETAILS - ADMIN API
+// ========================================
 
-// VIEW APPOINTMENT DETAILS
 async function viewAppointment(appointmentId) {
     try {
-        const response = await fetch(
+        const response = await adminFetch(
             `${API_URL}/appointments/${appointmentId}`
         );
-
-        const appointment = await response.json();
 
         if (!response.ok) {
             alert("Unable to load appointment details.");
             return;
         }
 
-        const details =
-            document.getElementById("appointmentDetails");
+        const appointment = await response.json();
+
+        const details = document.getElementById("appointmentDetails");
 
         details.innerHTML = `
             <p><strong>Appointment ID:</strong> ${escapeHTML(appointment.id)}</p>
@@ -274,18 +426,22 @@ async function viewAppointment(appointmentId) {
 
     } catch (error) {
         alert("Backend connection failed.");
-        console.error(error);
+        console.error("View appointment error:", error);
     }
 }
 
-
+// ========================================
 // CLOSE DETAILS POPUP
+// ========================================
+
 function closeDetails() {
     document.getElementById("detailsModal").style.display = "none";
 }
 
+// ========================================
+// CANCEL APPOINTMENT - ADMIN API
+// ========================================
 
-// CANCEL APPOINTMENT
 async function cancelAppointment(appointmentId) {
     const confirmCancel = confirm(
         "Are you sure you want to cancel this appointment?"
@@ -296,7 +452,7 @@ async function cancelAppointment(appointmentId) {
     }
 
     try {
-        const response = await fetch(
+        const response = await adminFetch(
             `${API_URL}/appointments/${appointmentId}`,
             {
                 method: "DELETE"
@@ -305,19 +461,21 @@ async function cancelAppointment(appointmentId) {
 
         if (response.ok) {
             alert("Appointment cancelled successfully!");
-            loadAppointments();
+            await loadAppointments();
         } else {
             alert("Unable to cancel appointment.");
         }
 
     } catch (error) {
         alert("Backend connection failed.");
-        console.error(error);
+        console.error("Cancel appointment error:", error);
     }
 }
 
-
+// ========================================
 // RESCHEDULE APPOINTMENT
+// ========================================
+
 let selectedAppointmentId = null;
 
 function rescheduleAppointment(appointmentId) {
@@ -326,15 +484,19 @@ function rescheduleAppointment(appointmentId) {
     document.getElementById("rescheduleModal").style.display = "block";
 }
 
-
+// ========================================
 // CLOSE RESCHEDULE MODAL
+// ========================================
+
 function closeReschedule() {
     document.getElementById("rescheduleModal").style.display = "none";
     selectedAppointmentId = null;
 }
 
+// ========================================
+// SAVE NEW DATE AND TIME - ADMIN API
+// ========================================
 
-// SAVE NEW DATE AND TIME
 async function submitReschedule() {
     const newDate = document.getElementById("newDate").value;
     const newTime = document.getElementById("newTime").value;
@@ -350,7 +512,7 @@ async function submitReschedule() {
     }
 
     try {
-        const response = await fetch(
+        const response = await adminFetch(
             `${API_URL}/appointments/${selectedAppointmentId}`,
             {
                 method: "PUT",
@@ -369,19 +531,21 @@ async function submitReschedule() {
         if (response.ok) {
             alert("Appointment rescheduled successfully!");
             closeReschedule();
-            loadAppointments();
+            await loadAppointments();
         } else {
             alert("Reschedule failed: " + JSON.stringify(result.detail));
         }
 
     } catch (error) {
         alert("Backend connection failed.");
-        console.error(error);
+        console.error("Reschedule error:", error);
     }
 }
 
+// ========================================
+// MARK APPOINTMENT AS COMPLETED - ADMIN API
+// ========================================
 
-// MARK APPOINTMENT AS COMPLETED
 async function completeAppointment(appointmentId) {
     const confirmComplete = confirm(
         "Mark this appointment as completed?"
@@ -392,7 +556,7 @@ async function completeAppointment(appointmentId) {
     }
 
     try {
-        const response = await fetch(
+        const response = await adminFetch(
             `${API_URL}/appointments/${appointmentId}/status?status=completed`,
             {
                 method: "PATCH"
@@ -403,13 +567,13 @@ async function completeAppointment(appointmentId) {
 
         if (response.ok) {
             alert("Appointment marked as completed!");
-            loadAppointments();
+            await loadAppointments();
         } else {
             alert("Unable to update status: " + JSON.stringify(result.detail));
         }
 
     } catch (error) {
         alert("Backend connection failed.");
-        console.error(error);
+        console.error("Complete appointment error:", error);
     }
 }
