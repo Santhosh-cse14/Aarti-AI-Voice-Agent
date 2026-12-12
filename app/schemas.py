@@ -1,3 +1,4 @@
+
 from pydantic import BaseModel, field_validator
 from datetime import date, time
 
@@ -30,6 +31,13 @@ class AppointmentRequest(BaseModel):
             raise ValueError("Enter a valid 10-digit Indian phone number")
         return value
 
+    @field_validator("appointment_time")
+    @classmethod
+    def validate_appointment_time(cls, value: time):
+        if value < time(9, 0) or value >= time(18, 0):
+            raise ValueError("Appointment time must be between 09:00 AM and 06:00 PM")
+        return value
+
 
 class AppointmentUpdate(BaseModel):
     appointment_date: date
@@ -40,4 +48,11 @@ class AppointmentUpdate(BaseModel):
     def validate_appointment_date(cls, value: date):
         if value < date.today():
             raise ValueError("Appointment date cannot be in the past")
+        return value
+
+    @field_validator("appointment_time")
+    @classmethod
+    def validate_appointment_time(cls, value: time):
+        if value < time(9, 0) or value >= time(18, 0):
+            raise ValueError("Appointment time must be between 09:00 AM and 06:00 PM")
         return value

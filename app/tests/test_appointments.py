@@ -1,3 +1,4 @@
+
 from fastapi.testclient import TestClient
 from app.main import app
 
@@ -7,6 +8,7 @@ client = TestClient(app)
 def test_home():
     response = client.get("/")
     assert response.status_code == 200
+
 
 def test_invalid_phone():
     response = client.post(
@@ -21,6 +23,7 @@ def test_invalid_phone():
     )
     assert response.status_code == 422
 
+
 def test_empty_patient_name():
     response = client.post(
         "/appointments",
@@ -33,6 +36,7 @@ def test_empty_patient_name():
         }
     )
     assert response.status_code == 422
+
 
 def test_valid_appointment():
     response = client.post(
@@ -48,6 +52,7 @@ def test_valid_appointment():
 
     assert response.status_code == 200
     assert response.json()["message"] == "Appointment booked successfully"
+
 
 def test_reschedule_appointment():
     booking = client.post(
@@ -74,6 +79,7 @@ def test_reschedule_appointment():
     assert response.status_code == 200
     assert response.json()["message"] == "Appointment rescheduled successfully"
 
+
 def test_cancel_appointment():
     booking = client.post(
         "/appointments",
@@ -95,11 +101,13 @@ def test_cancel_appointment():
     assert response.status_code == 200
     assert response.json()["message"] == "Appointment cancelled successfully"
 
+
 def test_appointment_not_found():
     response = client.get("/appointments/99999")
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Appointment not found"
+
 
 def test_past_appointment_date():
     response = client.post(
@@ -115,8 +123,51 @@ def test_past_appointment_date():
 
     assert response.status_code == 422
 
+
 def test_get_all_appointments():
     response = client.get("/appointments")
 
     assert response.status_code == 200
     assert isinstance(response.json(), list)
+
+
+def test_invalid_appointment_time():
+    response = client.post(
+        "/appointments",
+        json={
+            "patient_name": "Demo Patient",
+            "phone": "9876543210",
+            "service_type": "Dental Checkup",
+            "appointment_date": "2026-12-15",
+            "appointment_time": "20:30:00"
+        }
+    )
+
+    assert response.status_code == 422
+
+
+def test_invalid_reschedule_time():
+    booking = client.post(
+        "/appointments",
+        json={
+            "patient_name": "Demo Patient",
+            "phone": "9876543210",
+            "service_type": "Dental Checkup",
+            "appointment_date": "2026-12-15",
+            "appointment_time": "10:00:00"
+        }
+    )
+
+    assert booking.status_code == 200
+
+    appointment_id = booking.json()["appointment_id"]
+
+    response = client.put(
+        f"/appointments/{appointment_id}",
+        json={
+            "appointment_date": "2026-12-20",
+            "appointment_time": "20:30:00"
+        }
+    )
+
+    assert response.status_code == 422
