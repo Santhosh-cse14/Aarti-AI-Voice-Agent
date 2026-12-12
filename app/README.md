@@ -49,8 +49,6 @@ Aarti_AI_Voice_Agent/
 │   ├── main.py
 │   ├── models.py
 │   └── schemas.py
-├── .env
-├── .env.test
 ├── .gitignore
 ├── README.md
 └── app/requirements.txt
@@ -120,7 +118,8 @@ Open `app/tests/frontend/index.html` using VS Code Live Server.
 
 The project uses Pytest for backend testing.
 
-A separate Neon branch named `local-pytest` is configured for local test execution.
+A separate test database configuration is used for local test execution.
+
 
 The test configuration loads the dedicated `.env.test` file to keep test database operations separate from the main database.
 
