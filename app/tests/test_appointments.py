@@ -1,4 +1,9 @@
 
+import os
+
+os.environ.setdefault("JWT_SECRET_KEY", "test-only-secret-for-ci-32-bytes-minimum")
+os.environ.setdefault("ADMIN_USERNAME", "admin")
+
 from fastapi.testclient import TestClient
 
 from app.main import app
