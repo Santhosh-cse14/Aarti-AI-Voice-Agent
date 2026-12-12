@@ -48,12 +48,11 @@ Aarti_AI_Voice_Agent/
 │   │   └── test_appointments.py
 │   ├── main.py
 │   ├── models.py
-│   └── schemas.py
+│   ├── schemas.py
+│   └── requirements.txt
 ├── .gitignore
-├── README.md
-└── app/requirements.txt
+└── README.md
 ```
-
 ## ⚙️ Installation and Setup
 
 ### 1. Clone the repository
