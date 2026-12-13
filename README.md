@@ -1,4 +1,4 @@
-# ?? Aarti AI Voice Agent
+# 🦷 Aarti AI Voice Agent
 
 An AI-powered dental clinic appointment management system built using **Python, FastAPI, Neon PostgreSQL, HTML, CSS, JavaScript, and Sarvam AI**.
 
@@ -6,7 +6,7 @@ Aarti is an AI dental clinic receptionist that supports appointment management t
 
 This project demonstrates backend development, cloud database integration, AI voice-agent integration, frontend development, authentication, and automated software testing.
 
-## ?? Live Demo
+## 🚀 Live Demo
 
 - **Backend API:** https://aarti-ai-voice-agent.onrender.com
 - **API Documentation:** https://aarti-ai-voice-agent.onrender.com/docs
@@ -14,7 +14,7 @@ This project demonstrates backend development, cloud database integration, AI vo
 
 *Note: Hosted services may take some time to wake up when using a free hosting plan.*
 
-## ? Features
+## ✨ Features
 
 ### Appointment Management
 - Book dental appointments
@@ -60,11 +60,11 @@ This project demonstrates backend development, cloud database integration, AI vo
 - GitHub Actions CI workflow
 - CodeQL security analysis
 
-## ?? Dashboard Preview
+## 📸 Dashboard Preview
 
 ![Aarti AI Voice Agent Dashboard](dashboard.png)
 
-## ??? Tech Stack
+## 🛠️ Tech Stack
 
 | Technology | Purpose |
 |---|---|
@@ -84,47 +84,47 @@ This project demonstrates backend development, cloud database integration, AI vo
 | GitHub Actions | Continuous integration |
 | CodeQL | Static code security analysis |
 
-## ?? Project Structure
+## 📁 Project Structure
 
 ```text
 Aarti-AI-Voice-Agent/
-�
-+-- .github/
-�   +-- workflows/
-�       +-- main.yml
-�
-+-- app/
-�   +-- database/
-�   �   +-- __init__.py
-�   �   +-- db.py
-�   �
-�   +-- routes/
-�   �   +-- __init__.py
-�   �   +-- appointments.py
-�   �
-�   +-- services/
-�   �   +-- __init__.py
-�   �   +-- appointment_service.py
-�   �   +-- clinic_service.py
-�   �
-�   +-- tests/
-�   �   +-- conftest.py
-�   �   +-- test_appointments.py
-�   �   +-- frontend/
-�   �       +-- index.html
-�   �       +-- script.js
-�   �       +-- style.css
-�   �
-�   +-- main.py
-�   +-- models.py
-�   +-- schemas.py
-�
-+-- .gitignore
-+-- requirements.txt
-+-- README.md
+│
+├── .github/
+│   └── workflows/
+│       └── main.yml
+│
+├── app/
+│   ├── database/
+│   │   ├── __init__.py
+│   │   └── db.py
+│   │
+│   ├── routes/
+│   │   ├── __init__.py
+│   │   └── appointments.py
+│   │
+│   ├── services/
+│   │   ├── __init__.py
+│   │   ├── appointment_service.py
+│   │   └── clinic_service.py
+│   │
+│   ├── tests/
+│   │   ├── conftest.py
+│   │   ├── test_appointments.py
+│   │   └── frontend/
+│   │       ├── index.html
+│   │       ├── script.js
+│   │       └── style.css
+│   │
+│   ├── main.py
+│   ├── models.py
+│   └── schemas.py
+│
+├── .gitignore
+├── requirements.txt
+└── README.md
 ```
 
-## ?? Local Installation and Setup
+## ⚙️ Local Installation and Setup
 
 ### Prerequisites
 
@@ -206,7 +206,7 @@ const API_URL = "http://127.0.0.1:8000";
 
 Make sure the local FastAPI backend is running before testing the frontend locally.
 
-## ?? API Endpoints
+## 🔗 API Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -221,7 +221,7 @@ Make sure the local FastAPI backend is running before testing the frontend local
 
 Protected endpoints require valid authentication.
 
-## ?? Sarvam AI Voice Agent Integration
+## 🤖 Sarvam AI Voice Agent Integration
 
 Aarti integrates with Sarvam AI to support Tamil and English voice-based appointment management.
 
@@ -259,7 +259,7 @@ Frontend Admin Dashboard
 
 The deployed backend is hosted on Render, allowing the external voice agent to access the API without requiring a local ngrok tunnel.
 
-## ?? Automated Testing
+## 🧪 Automated Testing
 
 The project uses Pytest for backend testing.
 
@@ -297,7 +297,7 @@ The following seven planned API edge-case checks were successfully verified:
 
 **All 7 planned API edge-case checks passed.**
 
-## ? Integration Testing Results
+## ✅ Integration Testing Results
 
 The following workflows were tested successfully using synthetic demonstration data.
 
@@ -337,7 +337,7 @@ The following operations were verified against the Neon PostgreSQL database:
 - Cancel tool cancelled an appointment after confirmation.
 - Status enquiry returned appointment information.
 
-## ??? Database
+## 🗄️ Database
 
 The application uses Neon PostgreSQL for cloud database storage.
 
@@ -346,7 +346,7 @@ The application uses Neon PostgreSQL for cloud database storage.
 - Database connections handled using `pg8000`.
 - Test database configuration maintained separately.
 
-## ?? Continuous Integration
+## 🔄 Continuous Integration
 
 GitHub Actions is configured to run automated tests when code changes are pushed to GitHub.
 
@@ -364,7 +364,7 @@ Additional verification:
 - CodeQL Setup #1: Successful
 - Dependency Graph #1: Successful
 
-## ?? Deployment
+## 🚀 Deployment
 
 The application is deployed using Render.
 
@@ -376,7 +376,7 @@ The backend deployment is verified on commit `e407b62`.
 
 The frontend is deployed separately as a Render Static Site.
 
-## ?? Project Objective
+## 🎯 Project Objective
 
 The objective of this project is to develop a practical AI-powered dental clinic appointment management system while gaining hands-on experience in:
 
@@ -393,7 +393,7 @@ The objective of this project is to develop a practical AI-powered dental clinic
 - Git and GitHub workflows
 - Continuous Integration
 
-## ?? Future Improvements
+## 🔮 Future Improvements
 
 - Appointment reminders and notifications
 - Improved speech recognition in noisy environments
@@ -402,7 +402,7 @@ The objective of this project is to develop a practical AI-powered dental clinic
 - Enhanced analytics dashboard
 - Production-grade monitoring and logging
 
-## ?? Security Notes
+## 🔐 Security Notes
 
 - Environment variables are used for database credentials and secret configuration.
 - `.env` files are excluded from Git tracking.
@@ -413,21 +413,19 @@ The objective of this project is to develop a practical AI-powered dental clinic
 - Protected API endpoints require authentication.
 - Never commit database credentials, passwords, JWT secrets, or access tokens.
 
-## ????? Developer
+## 👨‍💻 Developer
 
 **Santhosh M**
 
 B.E. Computer Science Engineering | 2028
 
 **GitHub:**
-
 https://github.com/Santhosh-cse14
 
 **Project Repository:**
-
 https://github.com/Santhosh-cse14/Aarti-AI-Voice-Agent
 
-## ?? Disclaimer
+## ⚠️ Disclaimer
 
 This is an educational demonstration project.
 
