@@ -102,6 +102,48 @@ def search_appointments(
     }
 
 
+# PUBLIC: Sarvam appointment search with phone verification
+@router.get("/sarvam/appointments/search")
+def sarvam_search_appointments(phone: str):
+    phone = phone.strip()
+
+    if len(phone) != 10 or not phone.isdigit():
+        raise HTTPException(
+            status_code=400,
+            detail="Please provide a valid 10-digit phone number"
+        )
+
+    connection = get_connection()
+
+    try:
+        cursor = connection.execute(
+            """
+            SELECT id, patient_name, service_type,
+                   appointment_date, appointment_time, status
+            FROM appointments
+            WHERE phone = %s
+            ORDER BY id DESC
+            """,
+            (phone,)
+        )
+
+        appointments = []
+
+        for row in cursor.fetchall():
+            item = dict(row)
+            item["appointment_date"] = str(item["appointment_date"])
+            item["appointment_time"] = item["appointment_time"].strftime("%H:%M:%S")
+            appointments.append(item)
+
+    finally:
+        connection.close()
+
+    return {
+        "count": len(appointments),
+        "appointments": appointments
+    }
+
+
 # PUBLIC: Check available slots
 @router.get("/appointments/availability")
 def check_availability(appointment_date: date):
@@ -263,6 +305,7 @@ def sarvam_cancel_appointment(
     appointment_id: int,
     phone: str
 ):
+    phone = phone.strip()
     appointment = get_appointment_by_id(appointment_id)
 
     if appointment is None or appointment["phone"] != phone:
