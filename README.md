@@ -352,9 +352,11 @@ GitHub Actions is configured to run automated tests when code changes are pushed
 
 Latest verified workflow:
 
-- Workflow: Aarti AI Voice Agent Tests
-- Run: #36
-- Commit: `787179d`
+-Workflow: Aarti AI Voice Agent Tests
+- Latest Successful Run: #37
+- Commit: `e407b62`
+- Status: Passed
+- Branch: main
 - Status: Successful
 
 Additional verification:
