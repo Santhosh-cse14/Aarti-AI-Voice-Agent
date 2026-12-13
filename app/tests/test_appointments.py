@@ -69,6 +69,22 @@ def test_valid_appointment():
     assert response.json()["message"] == "Appointment booked successfully"
 
 
+def test_duplicate_appointment_booking():
+    payload = {
+        "patient_name": "Demo Patient",
+        "phone": "9876543210",
+        "service_type": "Dental Checkup",
+        "appointment_date": "2026-12-15",
+        "appointment_time": "10:00:00"
+    }
+
+    first = client.post("/appointments", json=payload)
+    assert first.status_code == 200
+
+    second = client.post("/appointments", json=payload)
+    assert second.status_code == 409
+
+
 def test_reschedule_appointment():
     booking = client.post(
         "/appointments",
@@ -81,6 +97,7 @@ def test_reschedule_appointment():
         }
     )
 
+    assert booking.status_code == 200
     appointment_id = booking.json()["appointment_id"]
 
     response = client.put(
@@ -96,6 +113,49 @@ def test_reschedule_appointment():
     assert response.json()["message"] == "Appointment rescheduled successfully"
 
 
+def test_reschedule_to_already_booked_slot():
+    first_booking = client.post(
+        "/appointments",
+        json={
+            "patient_name": "Patient One",
+            "phone": "9876543210",
+            "service_type": "Dental Checkup",
+            "appointment_date": "2026-12-15",
+            "appointment_time": "10:00:00"
+        }
+    )
+
+    second_booking = client.post(
+        "/appointments",
+        json={
+            "patient_name": "Patient Two",
+            "phone": "9876543211",
+            "service_type": "Dental Cleaning",
+            "appointment_date": "2026-12-15",
+            "appointment_time": "11:00:00"
+        }
+    )
+
+    assert first_booking.status_code == 200
+    assert second_booking.status_code == 200
+
+    second_id = second_booking.json()["appointment_id"]
+
+    response = client.put(
+        f"/appointments/{second_id}",
+        json={
+            "appointment_date": "2026-12-15",
+            "appointment_time": "10:00:00"
+        },
+        headers=admin_headers
+    )
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == (
+        "This appointment slot is already booked. Please choose another time."
+    )
+
+
 def test_cancel_appointment():
     booking = client.post(
         "/appointments",
@@ -108,6 +168,7 @@ def test_cancel_appointment():
         }
     )
 
+    assert booking.status_code == 200
     appointment_id = booking.json()["appointment_id"]
 
     response = client.delete(
@@ -182,7 +243,6 @@ def test_invalid_reschedule_time():
     )
 
     assert booking.status_code == 200
-
     appointment_id = booking.json()["appointment_id"]
 
     response = client.put(
@@ -199,5 +259,4 @@ def test_invalid_reschedule_time():
 
 def test_admin_appointments_require_authentication():
     response = client.get("/appointments")
-
     assert response.status_code == 401
