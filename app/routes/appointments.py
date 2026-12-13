@@ -257,6 +257,40 @@ def cancel_existing_appointment(
     }
 
 
+# PUBLIC: Sarvam cancellation with phone verification
+@router.delete("/sarvam/appointments/{appointment_id}")
+def sarvam_cancel_appointment(
+    appointment_id: int,
+    phone: str
+):
+    appointment = get_appointment_by_id(appointment_id)
+
+    if appointment is None or appointment["phone"] != phone:
+        raise HTTPException(
+            status_code=404,
+            detail="Appointment not found"
+        )
+
+    if appointment["status"] == "cancelled":
+        raise HTTPException(
+            status_code=400,
+            detail="Appointment is already cancelled"
+        )
+
+    cancelled = cancel_appointment(appointment_id)
+
+    if cancelled == 0:
+        raise HTTPException(
+            status_code=404,
+            detail="Appointment not found"
+        )
+
+    return {
+        "message": "Appointment cancelled successfully",
+        "appointment_id": appointment_id
+    }
+
+
 # ADMIN: Update appointment status
 @router.patch("/appointments/{appointment_id}/status")
 def update_appointment_status(

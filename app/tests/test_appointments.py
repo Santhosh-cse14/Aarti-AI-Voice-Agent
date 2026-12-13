@@ -180,6 +180,88 @@ def test_cancel_appointment():
     assert response.json()["message"] == "Appointment cancelled successfully"
 
 
+
+
+def test_sarvam_cancel_appointment():
+    booking = client.post(
+        "/appointments",
+        json={
+            "patient_name": "Sarvam Demo Patient",
+            "phone": "9876543210",
+            "service_type": "Dental Checkup",
+            "appointment_date": "2026-12-15",
+            "appointment_time": "10:00:00"
+        }
+    )
+
+    assert booking.status_code == 200
+    appointment_id = booking.json()["appointment_id"]
+
+    response = client.delete(
+        f"/sarvam/appointments/{appointment_id}",
+        params={"phone": "9876543210"}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["message"] == "Appointment cancelled successfully"
+    assert response.json()["appointment_id"] == appointment_id
+
+
+def test_sarvam_cancel_with_wrong_phone():
+    booking = client.post(
+        "/appointments",
+        json={
+            "patient_name": "Sarvam Demo Patient",
+            "phone": "9876543210",
+            "service_type": "Dental Checkup",
+            "appointment_date": "2026-12-15",
+            "appointment_time": "10:00:00"
+        }
+    )
+
+    assert booking.status_code == 200
+    appointment_id = booking.json()["appointment_id"]
+
+    response = client.delete(
+        f"/sarvam/appointments/{appointment_id}",
+        params={"phone": "9876543211"}
+    )
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Appointment not found"
+
+
+def test_sarvam_cancel_already_cancelled_appointment():
+    booking = client.post(
+        "/appointments",
+        json={
+            "patient_name": "Sarvam Demo Patient",
+            "phone": "9876543210",
+            "service_type": "Dental Checkup",
+            "appointment_date": "2026-12-15",
+            "appointment_time": "10:00:00"
+        }
+    )
+
+    assert booking.status_code == 200
+    appointment_id = booking.json()["appointment_id"]
+
+    first_cancel = client.delete(
+        f"/sarvam/appointments/{appointment_id}",
+        params={"phone": "9876543210"}
+    )
+    assert first_cancel.status_code == 200
+
+    second_cancel = client.delete(
+        f"/sarvam/appointments/{appointment_id}",
+        params={"phone": "9876543210"}
+    )
+
+    assert second_cancel.status_code == 400
+    assert second_cancel.json()["detail"] == "Appointment is already cancelled"
+
+
+
 def test_appointment_not_found():
     response = client.get(
         "/appointments/99999",
