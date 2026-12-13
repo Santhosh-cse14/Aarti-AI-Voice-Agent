@@ -1,14 +1,12 @@
-﻿
-
-# ðŸ¦· Aarti AI Voice Agent
+﻿# 🦷 Aarti AI Voice Agent
 
 An AI-powered dental clinic appointment management system built using **Python, FastAPI, Neon PostgreSQL, HTML, CSS, JavaScript, and Sarvam AI**.
 
 Aarti is an AI dental clinic receptionist that supports appointment management through a web dashboard, REST APIs, and Tamil/English voice interactions.
 
-This project demonstrates backend development, cloud database integration, AI voice-agent integration, frontend development, and automated software testing.
+This project demonstrates backend development, cloud database integration, AI voice-agent integration, frontend development, authentication, and automated software testing.
 
-## ðŸš€ Live Demo
+## 🚀 Live Demo
 
 - **Backend API:** https://aarti-ai-voice-agent.onrender.com
 - **API Documentation:** https://aarti-ai-voice-agent.onrender.com/docs
@@ -16,7 +14,7 @@ This project demonstrates backend development, cloud database integration, AI vo
 
 *Note: Hosted services may take some time to wake up when using a free hosting plan.*
 
-## âœ¨ Features
+## ✨ Features
 
 ### Appointment Management
 - Book dental appointments
@@ -28,6 +26,7 @@ This project demonstrates backend development, cloud database integration, AI vo
 - Search appointments by patient name or phone number
 - Filter appointments by status
 - Check available appointment slots
+- Input validation and error handling
 
 ### AI Voice Agent
 - Tamil and English voice interactions
@@ -41,6 +40,7 @@ This project demonstrates backend development, cloud database integration, AI vo
 - Sarvam AI integration
 
 ### Admin Dashboard
+- Admin login and authentication
 - View all appointments
 - Track total appointments
 - Monitor booked, cancelled, and completed appointments
@@ -53,15 +53,18 @@ This project demonstrates backend development, cloud database integration, AI vo
 - Neon PostgreSQL cloud database
 - PostgreSQL integration using pg8000
 - Input validation using Pydantic
+- JWT-based admin authentication
+- Argon2 password hashing
 - Frontend HTML escaping for displayed data
 - Automated testing using Pytest
 - GitHub Actions CI workflow
+- CodeQL security analysis
 
-## ðŸ“¸ Dashboard Preview
+## 📸 Dashboard Preview
 
 ![Aarti AI Voice Agent Dashboard](dashboard.png)
 
-## ðŸ› ï¸ Tech Stack
+## 🛠️ Tech Stack
 
 | Technology | Purpose |
 |---|---|
@@ -73,56 +76,59 @@ This project demonstrates backend development, cloud database integration, AI vo
 | CSS | Frontend styling |
 | JavaScript | Frontend functionality |
 | Sarvam AI | Tamil/English voice agent |
+| JWT | Admin authentication |
+| Argon2 | Password hashing |
 | Render | Cloud deployment |
 | Pytest | Automated testing |
 | Git & GitHub | Version control |
 | GitHub Actions | Continuous integration |
+| CodeQL | Static code security analysis |
 
-## ðŸ“ Project Structure
+## 📁 Project Structure
 
 ```text
 Aarti-AI-Voice-Agent/
-â”‚
-â”œâ”€â”€ .github/
-â”‚   â””â”€â”€ workflows/
-â”‚       â””â”€â”€ main.yml
-â”‚
-â”œâ”€â”€ app/
-â”‚   â”œâ”€â”€ database/
-â”‚   â”‚   â”œâ”€â”€ __init__.py
-â”‚   â”‚   â””â”€â”€ db.py
-â”‚   â”‚
-â”‚   â”œâ”€â”€ routes/
-â”‚   â”‚   â”œâ”€â”€ __init__.py
-â”‚   â”‚   â””â”€â”€ appointments.py
-â”‚   â”‚
-â”‚   â”œâ”€â”€ services/
-â”‚   â”‚   â”œâ”€â”€ __init__.py
-â”‚   â”‚   â”œâ”€â”€ appointment_service.py
-â”‚   â”‚   â””â”€â”€ clinic_service.py
-â”‚   â”‚
-â”‚   â”œâ”€â”€ tests/
-â”‚   â”‚   â”œâ”€â”€ conftest.py
-â”‚   â”‚   â”œâ”€â”€ test_appointments.py
-â”‚   â”‚   â””â”€â”€ frontend/
-â”‚   â”‚       â”œâ”€â”€ index.html
-â”‚   â”‚       â”œâ”€â”€ script.js
-â”‚   â”‚       â””â”€â”€ style.css
-â”‚   â”‚
-â”‚   â”œâ”€â”€ main.py
-â”‚   â”œâ”€â”€ models.py
-â”‚   â””â”€â”€ schemas.py
-â”‚
-â”œâ”€â”€ .gitignore
-â”œâ”€â”€ requirements.txt
-â””â”€â”€ README.md
+│
+├── .github/
+│   └── workflows/
+│       └── main.yml
+│
+├── app/
+│   ├── database/
+│   │   ├── __init__.py
+│   │   └── db.py
+│   │
+│   ├── routes/
+│   │   ├── __init__.py
+│   │   └── appointments.py
+│   │
+│   ├── services/
+│   │   ├── __init__.py
+│   │   ├── appointment_service.py
+│   │   └── clinic_service.py
+│   │
+│   ├── tests/
+│   │   ├── conftest.py
+│   │   ├── test_appointments.py
+│   │   └── frontend/
+│   │       ├── index.html
+│   │       ├── script.js
+│   │       └── style.css
+│   │
+│   ├── main.py
+│   ├── models.py
+│   └── schemas.py
+│
+├── .gitignore
+├── requirements.txt
+└── README.md
 ```
 
-## âš™ï¸ Local Installation and Setup
+## ⚙️ Local Installation and Setup
 
 ### Prerequisites
 
-- Python 3.12 (the version configured in GitHub Actions)
+- Python 3.12 or compatible Python version
 - Git
 - VS Code
 - Neon PostgreSQL database
@@ -139,41 +145,29 @@ git clone https://github.com/Santhosh-cse14/Aarti-AI-Voice-Agent.git
 cd Aarti-AI-Voice-Agent
 ```
 
-### 3. Create a Virtual Environment
-
-Windows PowerShell:
-
-```powershell
-py -3.12 -m venv .venv
-```
-
-### 4. Activate the Virtual Environment
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-### 5. Install Dependencies
+### 3. Install Dependencies
 
 ```powershell
 py -m pip install -r requirements.txt
 ```
 
-### 6. Configure Environment Variables
+### 4. Configure Environment Variables
 
 Create a `.env` file in the project root directory.
 
-Add your own Neon PostgreSQL connection string:
+Configure your Neon PostgreSQL connection string and the required authentication settings according to the application's configuration.
+
+Example database variable:
 
 ```env
-DATABASE_URL=postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require
+DATABASE_URL=your_neon_postgresql_connection_string
 ```
 
-Replace the placeholder values with your actual Neon database credentials.
+Use secure values for authentication secrets and admin credentials.
 
-**Important:** Never commit `.env` files, database passwords, API keys, or other secrets to GitHub. The `.gitignore` file already excludes `.env`.
+**Important:** Never commit `.env` files, database passwords, API keys, or other secrets to GitHub. The `.gitignore` file excludes environment files.
 
-## â–¶ï¸ Run the Backend
+### 5. Run the Backend
 
 Start the FastAPI application:
 
@@ -187,7 +181,7 @@ Backend URL:
 http://127.0.0.1:8000
 ```
 
-### API Documentation
+### 6. Open API Documentation
 
 Open the interactive Swagger documentation:
 
@@ -195,7 +189,7 @@ Open the interactive Swagger documentation:
 http://127.0.0.1:8000/docs
 ```
 
-## ðŸŒ Run the Frontend
+### 7. Run the Frontend
 
 1. Open the project in VS Code.
 2. Navigate to `app/tests/frontend/index.html`.
@@ -212,7 +206,22 @@ const API_URL = "http://127.0.0.1:8000";
 
 Make sure the local FastAPI backend is running before testing the frontend locally.
 
-## ðŸ¤– Sarvam AI Voice Agent Integration
+## 🔗 API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/admin/login` | Admin authentication |
+| POST | `/appointments` | Create appointment |
+| GET | `/appointments` | Get all appointments |
+| GET | `/appointments/{id}` | Get appointment details |
+| GET | `/appointments/availability` | Check available slots |
+| PUT | `/appointments/{id}` | Reschedule appointment |
+| PATCH | `/appointments/{id}/status` | Update appointment status |
+| DELETE | `/appointments/{id}` | Cancel appointment |
+
+Protected endpoints require valid authentication.
+
+## 🤖 Sarvam AI Voice Agent Integration
 
 Aarti integrates with Sarvam AI to support Tamil and English voice-based appointment management.
 
@@ -250,7 +259,13 @@ Frontend Admin Dashboard
 
 The deployed backend is hosted on Render, allowing the external voice agent to access the API without requiring a local ngrok tunnel.
 
-## ðŸ§ª Automated Testing
+## 🧪 Automated Testing
+
+The project uses Pytest for backend testing.
+
+A separate test database configuration is used for local test execution.
+
+The test configuration loads the dedicated `.env.test` file to keep test database operations separate from the main database.
 
 Run the backend test suite:
 
@@ -258,13 +273,31 @@ Run the backend test suite:
 py -m pytest
 ```
 
-Latest verified local backend test result:
+### Latest Verified Local Backend Test Result
 
 ```text
-11 passed
+17 passed
 ```
 
-## âœ… Integration Testing Results
+**Latest local verification: December 13, 2026.**
+
+### API Edge-Case Testing
+
+The following seven planned API edge-case checks were successfully verified:
+
+| No. | Test Case | Result |
+|---|---|---|
+| 1 | Booking Validation | PASS |
+| 2 | Reschedule Validation | PASS |
+| 3 | Duplicate Booking Prevention | PASS |
+| 4 | Duplicate Reschedule Prevention | PASS |
+| 5 | Appointment Cancellation Status | PASS |
+| 6 | Appointment Status Update | PASS |
+| 7 | Cancelled Slot Availability Verification | PASS |
+
+**All 7 planned API edge-case checks passed.**
+
+## ✅ Integration Testing Results
 
 The following workflows were tested successfully using synthetic demonstration data.
 
@@ -304,18 +337,45 @@ The following operations were verified against the Neon PostgreSQL database:
 - Cancel tool cancelled an appointment after confirmation.
 - Status enquiry returned appointment information.
 
-## ðŸ”„ Continuous Integration
+## 🗄️ Database
 
-GitHub Actions is configured to run automated tests when code changes are pushed to GitHub or when a pull request is opened against the `main` branch.
+The application uses Neon PostgreSQL for cloud database storage.
 
-- CI platform: GitHub Actions
-- Test framework: Pytest
-- Configured Python version: 3.12
-- Database connection: GitHub Actions secret named `DATABASE_URL`
+- PostgreSQL database hosted on Neon.
+- Separate branches for application and testing environments.
+- Database connections handled using `pg8000`.
+- Test database configuration maintained separately.
 
-Latest verified workflow status: Successful.
+## 🔄 Continuous Integration
 
-## ðŸŽ¯ Project Objective
+GitHub Actions is configured to run automated tests when code changes are pushed to GitHub.
+
+Latest verified workflow:
+
+- Workflow: Aarti AI Voice Agent Tests
+- Run: #36
+- Commit: `787179d`
+- Status: Successful
+
+Additional verification:
+
+- CodeQL #2: Successful
+- CodeQL Setup #1: Successful
+- Dependency Graph #1: Successful
+
+## 🚀 Deployment
+
+The application is deployed using Render.
+
+- **Backend:** https://aarti-ai-voice-agent.onrender.com
+- **Frontend:** https://aarti-ai-voice-agent-1.onrender.com
+- **API Documentation:** https://aarti-ai-voice-agent.onrender.com/docs
+
+The backend deployment is verified on commit `787179d`.
+
+The frontend is deployed separately as a Render Static Site.
+
+## 🎯 Project Objective
 
 The objective of this project is to develop a practical AI-powered dental clinic appointment management system while gaining hands-on experience in:
 
@@ -327,20 +387,32 @@ The objective of this project is to develop a practical AI-powered dental clinic
 - AI voice-agent integration
 - Tamil/English conversational interfaces
 - API testing and validation
+- Authentication and security fundamentals
 - Automated testing
 - Git and GitHub workflows
 - Continuous Integration
 
-## ðŸ”® Future Improvements
+## 🔮 Future Improvements
 
 - Appointment reminders and notifications
 - Improved speech recognition in noisy environments
-- Authentication and role-based access control
+- Enhanced role-based access control
 - Advanced conversational AI capabilities
 - Enhanced analytics dashboard
 - Production-grade monitoring and logging
 
-## ðŸ‘¨â€ðŸ’» Developer
+## 🔐 Security Notes
+
+- Environment variables are used for database credentials and secret configuration.
+- `.env` files are excluded from Git tracking.
+- SQL queries use parameterized inputs.
+- CORS settings are restricted to configured frontend origins.
+- Admin authentication uses JWT-based token verification.
+- Passwords are protected using Argon2 hashing.
+- Protected API endpoints require authentication.
+- Never commit database credentials, passwords, JWT secrets, or access tokens.
+
+## 👨‍💻 Developer
 
 **Santhosh M**
 
@@ -352,7 +424,7 @@ https://github.com/Santhosh-cse14
 **Project Repository:**
 https://github.com/Santhosh-cse14/Aarti-AI-Voice-Agent
 
-## âš ï¸ Disclaimer
+## ⚠️ Disclaimer
 
 This is an educational demonstration project.
 
@@ -360,9 +432,12 @@ All appointment records and patient details used during testing are synthetic de
 
 Do not use real patient personal or medical information in the demonstration environment.
 
+The application has not been validated or certified for production healthcare use.
+
 ---
 
 **Project:** Aarti AI Voice Agent
-**Latest End-to-End Verification:** December 11, 2026
-**Backend Tests:** 11 passed
+**Latest Verification:** December 13, 2026
+**Backend Tests:** 17 passed
+**CI Workflow:** Successful
 **Voice Integration:** Booking, Lookup, Rescheduling, and Cancellation Verified
