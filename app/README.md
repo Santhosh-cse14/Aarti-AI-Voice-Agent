@@ -1,8 +1,8 @@
-# 🦷 Aarti AI Voice Agent
+# Aarti AI Voice Agent
 
 An AI-powered dental clinic appointment management system built using Python, FastAPI, Neon PostgreSQL, HTML, CSS, and JavaScript.
 
-## 🚀 Features
+## Features
 
 - Book dental appointments
 - View all appointments and individual details
@@ -14,10 +14,13 @@ An AI-powered dental clinic appointment management system built using Python, Fa
 - Dashboard analytics
 - Appointment availability checking
 - Input validation and error handling
+- Admin login with JWT-based authentication
 - AI voice assistant integration using Sarvam AI
 - Automated backend testing with Pytest
+- GitHub Actions CI workflow
+- CodeQL security analysis
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 | Technology | Purpose |
 |---|---|
@@ -30,31 +33,54 @@ An AI-powered dental clinic appointment management system built using Python, Fa
 | JavaScript | Frontend functionality |
 | Pytest | Automated testing |
 | Sarvam AI | Voice assistant integration |
+| JWT | Admin authentication |
+| Argon2 | Password hashing |
 | Swagger UI | API documentation |
 | Git & GitHub | Version control |
+| GitHub Actions | Continuous integration |
+| CodeQL | Static code security analysis |
+| Render | Application deployment |
 
-## 📁 Project Structure
+## Project Structure
 
 ```text
-Aarti_AI_Voice_Agent/
-├── app/
-│   ├── database/
-│   │   └── db.py
-│   ├── routes/
-│   ├── services/
-│   ├── tests/
-│   │   ├── frontend/
-│   │   ├── conftest.py
-│   │   └── test_appointments.py
-│   ├── main.py
-│   ├── models.py
-│   ├── schemas.py
-│   └── requirements.txt
-├── .gitignore
-└── README.md
+Aarti-AI-Voice-Agent/
+|-- .github/
+|   |-- workflows/
+|       |-- main.yml
+|-- app/
+|   |-- database/
+|   |   |-- __init__.py
+|   |   |-- db.py
+|   |-- routes/
+|   |   |-- __init__.py
+|   |   |-- appointments.py
+|   |   |-- auth_routes.py
+|   |-- services/
+|   |   |-- __init__.py
+|   |   |-- appointment_service.py
+|   |   |-- clinic_service.py
+|   |-- tests/
+|   |   |-- conftest.py
+|   |   |-- test_appointments.py
+|   |   |-- frontend/
+|   |       |-- index.html
+|   |       |-- script.js
+|   |       |-- style.css
+|   |-- __init__.py
+|   |-- auth.py
+|   |-- config.py
+|   |-- main.py
+|   |-- models.py
+|   |-- schemas.py
+|-- .gitignore
+|-- README.md
+|-- app/README.md
+|-- dashboard.png
+|-- requirements.txt
 ```
 
-## ⚙️ Installation and Setup
+## Installation and Setup
 
 ### 1. Clone the repository
 
@@ -86,23 +112,29 @@ DATABASE_URL=your_neon_postgresql_connection_string
 
 Never share or commit your database credentials.
 
-### 5. Start the FastAPI server
+### 5. Configure admin authentication
+
+Configure the required admin authentication environment variables in your local `.env` file according to the application's configuration.
+
+Use a strong password and a secure JWT secret. Never commit credentials, passwords, tokens, or secret keys to GitHub.
+
+### 6. Start the FastAPI server
 
 ```bash
 py -m uvicorn app.main:app --reload
 ```
 
-### 6. Open API documentation
+### 7. Open API documentation
 
 Visit:
 
 http://127.0.0.1:8000/docs
 
-### 7. Run the frontend
+### 8. Run the frontend
 
 Open `app/tests/frontend/index.html` using VS Code Live Server.
 
-## 🔗 API Endpoints
+## API Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -113,8 +145,11 @@ Open `app/tests/frontend/index.html` using VS Code Live Server.
 | PUT | `/appointments/{id}` | Reschedule appointment |
 | PATCH | `/appointments/{id}/status` | Update appointment status |
 | DELETE | `/appointments/{id}` | Cancel appointment |
+| POST | `/admin/login` | Admin authentication |
 
-## 🧪 Automated Testing
+Protected endpoints require valid authentication.
+
+## Automated Testing
 
 The project uses Pytest for backend testing.
 
@@ -128,9 +163,11 @@ Run tests using:
 py -m pytest -v
 ```
 
-Latest verified local test result:
+### Latest Verified Test Result
 
-**11 tests passed.**
+**17 tests passed.**
+
+Latest local verification: December 13, 2026.
 
 ### API Edge-Case Testing
 
@@ -148,7 +185,19 @@ The following seven planned API edge-case checks were successfully verified:
 
 **All 7 planned API edge-case checks passed.**
 
-## 🗄️ Database
+### Continuous Integration
+
+GitHub Actions automatically runs the backend test workflow when changes are pushed to the repository.
+
+Latest verified workflow:
+- Workflow: Aarti AI Voice Agent Tests
+- Run: #40
+- Commit: `051afc6`
+- Status: Successful
+
+CodeQL security analysis and Dependency Graph workflows also completed successfully.
+
+## Database
 
 The application uses Neon PostgreSQL for cloud database storage.
 
@@ -157,7 +206,19 @@ The application uses Neon PostgreSQL for cloud database storage.
 - Database connections handled using `pg8000`.
 - Test database configuration maintained separately.
 
-## 🎯 Project Objective
+## Deployment
+
+The application is deployed using Render.
+
+- Backend: https://aarti-ai-voice-agent.onrender.com
+- Frontend: https://aarti-ai-voice-agent-1.onrender.com
+- API Documentation: https://aarti-ai-voice-agent.onrender.com/docs
+
+The backend deployment is verified on commit `e407b62`.
+
+The frontend is deployed separately as a Render Static Site.
+
+## Project Objective
 
 Aarti AI Voice Agent aims to simplify dental clinic appointment management through an AI-powered voice assistant and an appointment management system.
 
@@ -168,24 +229,30 @@ This project demonstrates practical skills in:
 - PostgreSQL database integration
 - AI voice agent integration
 - Frontend development
+- Authentication and security fundamentals
 - Automated software testing
-- Git and GitHub workflows
+- CI/CD workflows
+- Git and GitHub
 
-## 🔐 Security Notes
+## Security Notes
 
-- Environment variables are used for database credentials.
+- Environment variables are used for database credentials and secret configuration.
 - `.env` files are excluded from Git tracking.
 - SQL queries use parameterized inputs.
 - CORS settings are restricted to configured frontend origins.
-- API authentication and role-based access control are not currently implemented.
-- This project is an educational demo and should not be used to manage real patient information.
+- Admin authentication uses JWT-based token verification.
+- Passwords are protected using Argon2 hashing.
+- Protected API endpoints require authentication.
+- Never commit database credentials, passwords, JWT secrets, or access tokens.
 
-## 👨‍💻 Developer
+## Developer
 
 **Santhosh M**
 
 GitHub: [Santhosh-cse14](https://github.com/Santhosh-cse14)
 
-## ⚠️ Disclaimer
+## Disclaimer
 
 This is an educational demonstration project. Use synthetic or dummy patient information only. It is not intended for real clinic operations or actual patient data management.
+
+The application demonstrates appointment management and AI voice assistant integration. It has not been validated or certified for production healthcare use.
